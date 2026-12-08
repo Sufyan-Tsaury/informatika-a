@@ -1,25 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Outfit, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import SmoothScrollProvider from '@/components/common/SmoothScroll';
 
-const outfit = Outfit({
-  subsets: ['latin'],
-  weight: ['600', '700', '800'],
-  variable: '--font-outfit',
-  display: 'swap',
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-jakarta',
-  display: 'swap',
-});
-
 export const metadata: Metadata = {
+  metadataBase: new URL('https://informatika-a.vercel.app'),
   title: {
     default: 'Portal Informatika A | Platform Akademik & Literasi Digital',
     template: '%s | Portal Informatika A',
@@ -90,15 +76,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className={`w-full ${outfit.variable} ${jakarta.variable}`}>
+    <html lang="id" className="w-full">
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
       <body
-        className={`${jakarta.className} min-h-screen w-full overflow-x-hidden flex flex-col bg-[#F4F7FA] text-[#0F2942] antialiased selection:bg-[#1D70B8]/15 selection:text-[#0B3B66] font-sans`}
+        className="min-h-screen w-full overflow-x-hidden flex flex-col bg-[#F4F7FA] text-[#0F2942] antialiased selection:bg-[#1D70B8]/15 selection:text-[#0B3B66] font-sans"
       >
         <SmoothScrollProvider>
           <Navbar />

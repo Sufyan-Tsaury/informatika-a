@@ -3,6 +3,8 @@
 @tailwind utilities;
 
 :root {
+  --font-outfit: "Outfit", sans-serif;
+  --font-jakarta: "Plus Jakarta Sans", sans-serif;
   --primary-sscasn: #1D70B8;
   --primary-hover: #155A96;
   --primary-dark: #0B3B66;
