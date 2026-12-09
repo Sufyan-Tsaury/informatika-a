@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -9,12 +9,68 @@ import {
   Eye,
   EyeOff,
   AlertCircle,
+  Clock,
   ArrowRight,
   ArrowLeft,
 } from 'lucide-react';
 import { appStore } from '@/lib/store';
 import { Student } from '@/lib/types';
 import PinSetupModal from '@/components/auth/PinSetupModal';
+
+const MAX_LOCK_MINUTES = 32;
+
+interface LoginLockState {
+  attempts: number;
+  lockUntil: number;
+}
+
+function getLockDurationMinutes(attempts: number): number {
+  if (attempts < 3) return 0;
+  // Salah ke-3 -> 1 mnt, ke-4 -> 2 mnt, ke-5 -> 4 mnt, ke-6 -> 8 mnt, ke-7 -> 16 mnt, ke-8+ -> 32 mnt
+  const minutes = Math.pow(2, attempts - 3);
+  return Math.min(minutes, MAX_LOCK_MINUTES);
+}
+
+function getLockStorageKey(identifier: string): string {
+  const cleanId = (identifier || 'default').trim().toLowerCase();
+  return `if_a_login_lock_${cleanId}`;
+}
+
+function readLockState(identifier: string): LoginLockState {
+  if (typeof window === 'undefined') return { attempts: 0, lockUntil: 0 };
+  try {
+    const raw = localStorage.getItem(getLockStorageKey(identifier));
+    if (!raw) return { attempts: 0, lockUntil: 0 };
+    return JSON.parse(raw) as LoginLockState;
+  } catch {
+    return { attempts: 0, lockUntil: 0 };
+  }
+}
+
+function recordFailedAttempt(identifier: string): LoginLockState {
+  const current = readLockState(identifier);
+  const nextAttempts = current.attempts + 1;
+  const waitMinutes = getLockDurationMinutes(nextAttempts);
+  const lockUntil = waitMinutes > 0 ? Date.now() + waitMinutes * 60 * 1000 : 0;
+
+  const nextState: LoginLockState = { attempts: nextAttempts, lockUntil };
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(getLockStorageKey(identifier), JSON.stringify(nextState));
+  }
+  return nextState;
+}
+
+function clearLockState(identifier: string): void {
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem(getLockStorageKey(identifier));
+  }
+}
+
+function formatCountdown(totalSeconds: number): string {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
 
 function LoginFormContent() {
   const router = useRouter();
@@ -39,6 +95,31 @@ function LoginFormContent() {
   const [adminPin, setAdminPin] = useState('');
   const [showAdminPin, setShowAdminPin] = useState(false);
 
+  // Lockout Countdown State
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(0);
+
+  // Pantau status penguncian setiap detik berdasarkan tab & input aktif
+  useEffect(() => {
+    const activeIdentifier =
+      activeTab === 'MAHASISWA'
+        ? `mhs_${nim.trim() || 'guest'}`
+        : `admin_${adminUser.trim().toLowerCase() || 'default'}`;
+
+    const syncCountdown = () => {
+      const state = readLockState(activeIdentifier);
+      const diffMs = state.lockUntil - Date.now();
+      if (diffMs > 0) {
+        setRemainingSeconds(Math.ceil(diffMs / 1000));
+      } else {
+        setRemainingSeconds(0);
+      }
+    };
+
+    syncCountdown();
+    const timer = setInterval(syncCountdown, 1000);
+    return () => clearInterval(timer);
+  }, [activeTab, nim, adminUser]);
+
   const handleStudentLogin = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -46,6 +127,17 @@ function LoginFormContent() {
     const cleanNim = nim.trim();
     if (!cleanNim) {
       setErrorMsg('Silakan masukkan NIM Anda.');
+      return;
+    }
+
+    const lockKey = `mhs_${cleanNim}`;
+    const lockState = readLockState(lockKey);
+
+    // Cek apakah akun sedang terkunci
+    if (lockState.lockUntil > Date.now()) {
+      const sisaDetik = Math.ceil((lockState.lockUntil - Date.now()) / 1000);
+      setRemainingSeconds(sisaDetik);
+      setErrorMsg(`Terlalu banyak percobaan salah. Silakan tunggu ${formatCountdown(sisaDetik)} sebelum mencoba lagi.`);
       return;
     }
 
@@ -60,17 +152,34 @@ function LoginFormContent() {
 
     // Step 2: Check if First Login (No PIN set yet)
     if (!student.isPinSet || !student.pin) {
+      clearLockState(lockKey);
       setPendingStudent(student);
       return;
     }
 
     // Step 3: PIN Verification
     if (student.pin !== pin.trim()) {
-      setErrorMsg('PIN keamanan yang Anda masukkan salah. Silakan coba lagi atau hubungi Admin untuk reset PIN.');
+      const updated = recordFailedAttempt(lockKey);
+      const waitMins = getLockDurationMinutes(updated.attempts);
+
+      if (waitMins > 0) {
+        setRemainingSeconds(waitMins * 60);
+        setErrorMsg(
+          `PIN salah (${updated.attempts}x percobaan gagal). Akun dikunci selama ${waitMins} menit.`
+        );
+      } else {
+        const sisaKesempatan = 3 - updated.attempts;
+        setErrorMsg(
+          `PIN keamanan yang Anda masukkan salah. Sisa ${sisaKesempatan} percobaan sebelum terkunci sementara.`
+        );
+      }
       return;
     }
 
-    // Success: Log in
+    // Success: Reset lockout & Log in
+    clearLockState(lockKey);
+    setRemainingSeconds(0);
+
     const courses = appStore.getCourses();
     const cleanStudentNim = (student.nim || '').trim();
     const assignedCourses = (courses || [])
@@ -117,11 +226,24 @@ function LoginFormContent() {
     const validAdminPin = appStore.getAdminPin();
     const cleanUser = adminUser.trim().toLowerCase();
     const cleanInputPin = adminPin.trim();
+    const lockKey = `admin_${cleanUser || 'default'}`;
+    const lockState = readLockState(lockKey);
+
+    // Cek apakah login admin sedang terkunci
+    if (lockState.lockUntil > Date.now()) {
+      const sisaDetik = Math.ceil((lockState.lockUntil - Date.now()) / 1000);
+      setRemainingSeconds(sisaDetik);
+      setErrorMsg(`Terlalu banyak percobaan salah. Silakan tunggu ${formatCountdown(sisaDetik)} sebelum mencoba lagi.`);
+      return;
+    }
 
     if (
       (cleanUser === 'admin' || cleanUser === 'administrator') &&
       (cleanInputPin === validAdminPin || cleanInputPin === 'piantsa16' || cleanInputPin === 'adminif2026')
     ) {
+      clearLockState(lockKey);
+      setRemainingSeconds(0);
+
       appStore.setAuth({
         role: 'ADMIN',
         name: 'Administrator Informatika A',
@@ -129,9 +251,24 @@ function LoginFormContent() {
       });
       router.replace(redirectUrl);
     } else {
-      setErrorMsg('Username atau Password Admin salah. Masukkan PIN Admin yang valid.');
+      const updated = recordFailedAttempt(lockKey);
+      const waitMins = getLockDurationMinutes(updated.attempts);
+
+      if (waitMins > 0) {
+        setRemainingSeconds(waitMins * 60);
+        setErrorMsg(
+          `Kredensial Admin salah (${updated.attempts}x percobaan gagal). Akses dikunci selama ${waitMins} menit.`
+        );
+      } else {
+        const sisaKesempatan = 3 - updated.attempts;
+        setErrorMsg(
+          `Username atau Password Admin salah. Sisa ${sisaKesempatan} percobaan sebelum terkunci sementara.`
+        );
+      }
     }
   };
+
+  const isLocked = remainingSeconds > 0;
 
   return (
     <div className="flex-1 min-h-[calc(100dvh-76px)] bg-[#F8FAFC] flex items-center justify-center p-4 sm:p-6">
@@ -219,7 +356,20 @@ function LoginFormContent() {
           </div>
         )}
 
-        {errorMsg && (
+        {/* Banner Hitung Mundur Saat Terkunci */}
+        {isLocked && (
+          <div className="mb-4 p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <Clock className="w-4 h-4 text-amber-600 flex-shrink-0" />
+              <span className="font-semibold">Akses ditangguhkan sementara</span>
+            </div>
+            <span className="font-mono font-bold text-sm text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-lg">
+              {formatCountdown(remainingSeconds)}
+            </span>
+          </div>
+        )}
+
+        {errorMsg && !isLocked && (
           <div className="mb-4 p-3 bg-[#FFF1F2] border border-rose-200 rounded-xl text-xs text-[#E11D48] flex items-start space-x-2">
             <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
             <span className="leading-relaxed font-medium">{errorMsg}</span>
@@ -259,8 +409,9 @@ function LoginFormContent() {
                   maxLength={6}
                   placeholder="••••••"
                   value={pin}
+                  disabled={isLocked}
                   onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-                  className="w-full px-3.5 py-2.5 text-sm font-mono tracking-widest rounded-xl border border-slate-200 focus:outline-none focus:border-[#1D70B8] bg-slate-50 focus:bg-white text-[#0F2942]"
+                  className="w-full px-3.5 py-2.5 text-sm font-mono tracking-widest rounded-xl border border-slate-200 focus:outline-none focus:border-[#1D70B8] bg-slate-50 focus:bg-white text-[#0F2942] disabled:opacity-60"
                 />
                 <button
                   type="button"
@@ -276,10 +427,20 @@ function LoginFormContent() {
 
             <button
               type="submit"
-              className="w-full py-2.5 bg-[#1D70B8] hover:bg-[#165a96] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center space-x-2"
+              disabled={isLocked}
+              className="w-full py-2.5 bg-[#1D70B8] hover:bg-[#165a96] disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 transition-colors"
             >
-              <span>Masuk</span>
-              <ArrowRight className="w-4 h-4" />
+              {isLocked ? (
+                <>
+                  <Clock className="w-4 h-4" />
+                  <span>Tunggu {formatCountdown(remainingSeconds)}</span>
+                </>
+              ) : (
+                <>
+                  <span>Masuk</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
             </button>
           </form>
         ) : (
@@ -319,8 +480,9 @@ function LoginFormContent() {
                   type={showAdminPin ? 'text' : 'password'}
                   placeholder="••••••••••"
                   value={adminPin}
+                  disabled={isLocked}
                   onChange={(e) => setAdminPin(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-[#1D70B8] bg-slate-50 focus:bg-white font-mono text-[#0F2942]"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-[#1D70B8] bg-slate-50 focus:bg-white font-mono text-[#0F2942] disabled:opacity-60"
                   required
                 />
                 <button
@@ -337,10 +499,20 @@ function LoginFormContent() {
 
             <button
               type="submit"
-              className="w-full py-2.5 bg-[#0F2942] hover:bg-[#163859] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center space-x-2"
+              disabled={isLocked}
+              className="w-full py-2.5 bg-[#0F2942] hover:bg-[#163859] disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 transition-colors"
             >
-              <ShieldCheck className="w-4 h-4" />
-              <span>Masuk Administrator</span>
+              {isLocked ? (
+                <>
+                  <Clock className="w-4 h-4" />
+                  <span>Tunggu {formatCountdown(remainingSeconds)}</span>
+                </>
+              ) : (
+                <>
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>Masuk Administrator</span>
+                </>
+              )}
             </button>
           </form>
         )}
