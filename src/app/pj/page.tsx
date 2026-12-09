@@ -1,6 +1,5 @@
 'use client';
 
-
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -80,8 +79,8 @@ export default function PjDashboard() {
   const [pjManualOverride, setPjManualOverride] = useState(false);
   const [activeTab, setActiveTab] = useState<'ABSENSI' | 'ARSIP' | 'MATERI'>('ABSENSI');
 
-  // Modals
-  const [showNewSessionModal, setShowNewSessionModal] = useState(false);
+  // Inline Manual Session Form State & Modals
+  const [isCreatingSessionInline, setIsCreatingSessionInline] = useState(false);
   const [showPrintModal, setShowPrintModal] = useState(false);
   const [showAddMaterialModal, setShowAddMaterialModal] = useState(false);
   const [showEnrollModal, setShowEnrollModal] = useState(false);
@@ -97,7 +96,7 @@ export default function PjDashboard() {
     return `${y}-${m}-${day}`;
   };
 
-  // New session manual form
+  // New session manual form state
   const [newMeetingNum, setNewMeetingNum] = useState<number>(1);
   const [newDate, setNewDate] = useState<string>(getLocalDateString());
   const [newStartTime, setNewStartTime] = useState<string>('08:00');
@@ -213,6 +212,7 @@ export default function PjDashboard() {
     if (activeCourse) {
       setInputMeetingUrl(activeCourse.meetingUrl || '');
     }
+    setIsCreatingSessionInline(false);
   }, [activeCourse?.id, activeCourse?.meetingUrl]);
 
   const handleSaveMeetingUrl = () => {
@@ -308,6 +308,23 @@ export default function PjDashboard() {
     ? records.filter((r) => r.sessionId === currentSession.id)
     : [];
 
+  const handleOpenInlineNewSession = () => {
+    if (!activeCourse) return;
+    const nextNum = activeCourseSessions.length + 1;
+    const timeParts = (activeCourse.time || '').replace('WIB', '').replace(/\./g, ':').split('-');
+    const defaultStart = timeParts[0]?.trim() || '08:00';
+    const defaultEnd = timeParts[1]?.trim() || '09:40';
+
+    setNewMeetingNum(nextNum);
+    setNewDate(getLocalDateString());
+    setNewStartTime(defaultStart);
+    setNewEndTime(defaultEnd);
+    setNewTopic('');
+    setNewSelfCheckin(true);
+    setNewCheckinCode(`${Math.floor(1000 + Math.random() * 9000)}`);
+    setIsCreatingSessionInline(true);
+  };
+
   const handleStartTodaySessionReturn = (): AttendanceSession | null => {
     if (!activeCourse) return null;
     const existing = sessions.find(
@@ -400,13 +417,14 @@ export default function PjDashboard() {
     e.preventDefault();
     if (!isUserAssignedToActiveCourse || !activeCourse) return;
 
+    const safeMeeting = Math.max(1, Number(newMeetingNum) || 1);
     const created = appStore.createSession({
       courseId: activeCourse.id,
-      meetingNumber: Number(newMeetingNum),
+      meetingNumber: safeMeeting,
       date: newDate,
       startTime: newStartTime,
       endTime: newEndTime,
-      topic: newTopic || `Pertemuan ke-${newMeetingNum}`,
+      topic: newTopic.trim() || `Perkuliahan Pertemuan ke-${safeMeeting}`,
       dosenPresent: true,
       isOpenForSelfCheckin: newSelfCheckin,
       checkinCode: newSelfCheckin ? newCheckinCode : undefined,
@@ -414,10 +432,11 @@ export default function PjDashboard() {
     });
 
     appStore.batchMarkAll(created.id, activeCourse.id, 'HADIR', 'PJ');
-    setShowNewSessionModal(false);
+    setIsCreatingSessionInline(false);
     setActiveSessionId(created.id);
+    setActiveTab('ABSENSI');
     setNewTopic('');
-    showToast(`Pertemuan ke-${newMeetingNum} berhasil dibuat.`);
+    showToast(`Pertemuan ke-${safeMeeting} berhasil dibuat.`);
   };
 
   const handleAddMaterial = (e: React.FormEvent) => {
@@ -438,6 +457,149 @@ export default function PjDashboard() {
     setMatUrl('');
     setMatDesc('');
     showToast('Materi perkuliahan berhasil diunggah.');
+  };
+
+  const renderInlineNewSessionForm = () => {
+    if (!isCreatingSessionInline || !activeCourse) return null;
+
+    return (
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#F4F7FA] border border-[#D0E4F7] shadow-2xs space-y-4 animate-in fade-in duration-150">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200/80">
+          <div>
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1D70B8] block">
+              Pengaturan Sesi Manual
+            </span>
+            <h4 className="text-sm font-extrabold text-[#0F2942] mt-0.5">
+              Buka Sesi Presensi Baru — {activeCourse.name}
+            </h4>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsCreatingSessionInline(false)}
+            className="p-1.5 rounded-lg text-slate-400 hover:text-[#0F2942] hover:bg-white transition-colors"
+            title="Tutup Form"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleCreateSession} className="space-y-3.5 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label className="block font-bold text-[#0F2942] mb-1">Pertemuan Ke-</label>
+              <input
+                type="number"
+                min={1}
+                max={32}
+                value={newMeetingNum}
+                onChange={(e) => setNewMeetingNum(Number(e.target.value))}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-[#0F2942] focus:outline-none focus:border-[#1D70B8]"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-[#0F2942] mb-1">Tanggal</label>
+              <input
+                type="date"
+                value={newDate}
+                onChange={(e) => setNewDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-[#0F2942] focus:outline-none focus:border-[#1D70B8]"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-[#0F2942] mb-1">Jam Mulai</label>
+              <input
+                type="time"
+                value={newStartTime}
+                onChange={(e) => setNewStartTime(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono font-bold text-[#0F2942] focus:outline-none focus:border-[#1D70B8]"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-[#0F2942] mb-1">Jam Selesai</label>
+              <input
+                type="time"
+                value={newEndTime}
+                onChange={(e) => setNewEndTime(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono font-bold text-[#0F2942] focus:outline-none focus:border-[#1D70B8]"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-bold text-[#0F2942] mb-1">
+              Materi / Topik Pembahasan
+            </label>
+            <input
+              type="text"
+              placeholder={`Contoh: Perkuliahan Pertemuan ke-${newMeetingNum}`}
+              value={newTopic}
+              onChange={(e) => setNewTopic(e.target.value)}
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-medium text-[#0F2942] focus:outline-none focus:border-[#1D70B8]"
+              required
+            />
+          </div>
+
+          <div className="p-3.5 bg-white border border-[#D0E4F7] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <label className="flex items-center space-x-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={newSelfCheckin}
+                onChange={(e) => setNewSelfCheckin(e.target.checked)}
+                className="w-4 h-4 rounded text-[#1D70B8] focus:ring-[#1D70B8]"
+              />
+              <div>
+                <span className="font-bold text-[#0F2942] block">
+                  Buka Presensi Mandiri Mahasiswa
+                </span>
+                <span className="text-[11px] text-slate-500">
+                  Bagikan kode token kepada mahasiswa yang hadir di kelas.
+                </span>
+              </div>
+            </label>
+
+            {newSelfCheckin && (
+              <div className="flex items-center space-x-2 shrink-0">
+                <label className="text-[11px] font-bold text-slate-600 whitespace-nowrap">
+                  Kode Token:
+                </label>
+                <input
+                  type="text"
+                  maxLength={6}
+                  value={newCheckinCode}
+                  onChange={(e) => setNewCheckinCode(e.target.value)}
+                  placeholder="2501"
+                  className="w-24 px-3 py-1.5 font-mono text-center tracking-widest rounded-lg border border-[#D0E4F7] bg-[#EBF5FF]/60 font-extrabold text-[#1D70B8] focus:outline-none focus:border-[#1D70B8]"
+                />
+              </div>
+            )}
+          </div>
+
+          <div className="pt-1 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setIsCreatingSessionInline(false)}
+              className="btn-sscasn-secondary px-4 py-2 rounded-full font-bold text-xs"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              className="btn-sscasn-primary px-5 py-2 rounded-full font-bold text-xs flex items-center space-x-1.5"
+            >
+              <Check className="w-3.5 h-3.5" />
+              <span>Simpan & Buka Sesi</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    );
   };
 
   const filteredStudents = (enrolledCourseStudents || [])
@@ -476,7 +638,7 @@ export default function PjDashboard() {
           </div>
         )}
 
-        {/* Top Breadcrumb Navigation ala SSCASN */}
+        {/* Top Breadcrumb Navigation */}
         <div className="flex items-center justify-between text-xs text-slate-500 py-1">
           <div className="flex items-center space-x-2">
             <Link
@@ -511,7 +673,7 @@ export default function PjDashboard() {
           </div>
         </div>
 
-        {/* Course Selector Grid (Gaya Stepper Icons SSCASN) */}
+        {/* Course Selector Grid */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-xs sm:text-sm font-extrabold text-[#0F2942] uppercase tracking-wider flex items-center space-x-2">
@@ -545,7 +707,6 @@ export default function PjDashboard() {
                       isSelected ? 'opacity-100' : 'opacity-85 hover:opacity-100'
                     }`}
                   >
-                    {/* Circular Stepper Icon ala SSCASN */}
                     <div
                       className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 transition-all flex flex-col items-center justify-center border-2 ${
                         isPjToday
@@ -626,7 +787,7 @@ export default function PjDashboard() {
         {/* MAIN CONTENT FOR AUTHORIZED USER */}
         {isUserAssignedToActiveCourse && activeCourse && (
           <div className="space-y-6">
-            {/* Active Course Overview Card (Gaya Kartu Profil SSCASN dengan Garis Biru Atas) */}
+            {/* Active Course Overview Card */}
             <div className="sscasn-profile-card p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -861,7 +1022,7 @@ export default function PjDashboard() {
               )}
             </div>
 
-            {/* PILL TAB SWITCHER ALA SSCASN */}
+            {/* PILL TAB SWITCHER */}
             <div className="bg-slate-200/75 p-1.5 rounded-2xl border border-slate-200/80 grid grid-cols-3 gap-1.5 text-xs font-bold">
               <button
                 type="button"
@@ -1006,7 +1167,7 @@ export default function PjDashboard() {
                                 exportSingleSessionCsv(
                                   activeCourse,
                                   currentSession,
-                                  students,
+                                  enrolledCourseStudents,
                                   currentRecords
                                 )
                               }
@@ -1021,16 +1182,26 @@ export default function PjDashboard() {
                         <button
                           type="button"
                           onClick={() => {
-                            setNewMeetingNum(activeCourseSessions.length + 1);
-                            setShowNewSessionModal(true);
+                            if (isCreatingSessionInline) {
+                              setIsCreatingSessionInline(false);
+                            } else {
+                              handleOpenInlineNewSession();
+                            }
                           }}
-                          className="w-full sm:w-auto btn-sscasn-secondary px-3.5 py-2 text-xs font-bold rounded-full flex items-center justify-center space-x-1.5 text-center"
+                          className={`w-full sm:w-auto px-3.5 py-2 text-xs font-bold rounded-full flex items-center justify-center space-x-1.5 text-center transition-all ${
+                            isCreatingSessionInline
+                              ? 'bg-[#EBF5FF] text-[#1D70B8] border border-[#1D70B8]'
+                              : 'btn-sscasn-secondary'
+                          }`}
                           title="Buka atau Jadwalkan Sesi Baru Manual"
                         >
                           <Plus className="w-3.5 h-3.5 text-[#1D70B8]" />
-                          <span>Sesi Manual</span>
+                          <span>{isCreatingSessionInline ? 'Tutup Form' : 'Sesi Manual'}</span>
                         </button>
                       </div>
+
+                      {/* FORM SESI MANUAL INLINE */}
+                      {renderInlineNewSessionForm()}
 
                       {/* Rekap 5 Status Kehadiran */}
                       <div className="grid grid-cols-5 gap-1.5 sm:gap-2 w-full text-center">
@@ -1173,7 +1344,7 @@ export default function PjDashboard() {
                       </div>
 
                       {/* DESKTOP TABLE VIEW */}
-                      <div className="hidden md:block overflow-x-auto">
+                      <div data-lenis-prevent className="hidden md:block overflow-x-auto">
                         <table className="w-full text-left text-xs border-collapse">
                           <thead>
                             <tr className="bg-[#F4F7FA] border-b border-slate-200 text-[#0F2942] font-extrabold uppercase text-[11px]">
@@ -1291,7 +1462,7 @@ export default function PjDashboard() {
             {/* TAB 2: ARSIP PERTEMUAN SEBELUMNYA */}
             {activeTab === 'ARSIP' && (
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h3 className="text-sm font-extrabold text-[#0F2942] uppercase tracking-wider">
                       Riwayat Semua Pertemuan ({activeCourseSessions.length})
@@ -1303,15 +1474,21 @@ export default function PjDashboard() {
                   <button
                     type="button"
                     onClick={() => {
-                      setNewMeetingNum(activeCourseSessions.length + 1);
-                      setShowNewSessionModal(true);
+                      if (isCreatingSessionInline) {
+                        setIsCreatingSessionInline(false);
+                      } else {
+                        handleOpenInlineNewSession();
+                      }
                     }}
-                    className="btn-sscasn-primary px-4 py-2 rounded-full text-xs font-bold flex items-center space-x-1.5"
+                    className="btn-sscasn-primary px-4 py-2 rounded-full text-xs font-bold flex items-center space-x-1.5 w-fit"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Tambah Pertemuan Manual</span>
+                    <span>{isCreatingSessionInline ? 'Tutup Form Manual' : 'Tambah Pertemuan Manual'}</span>
                   </button>
                 </div>
+
+                {/* FORM SESI MANUAL INLINE DI TAB ARSIP */}
+                {renderInlineNewSessionForm()}
 
                 {activeCourseSessions.length === 0 ? (
                   <div className="sscasn-card p-10 border-dashed text-center space-y-3">
@@ -1391,7 +1568,7 @@ export default function PjDashboard() {
                             <button
                               type="button"
                               onClick={() =>
-                                exportSingleSessionCsv(activeCourse, sess, students, records)
+                                exportSingleSessionCsv(activeCourse, sess, enrolledCourseStudents, records)
                               }
                               className="text-slate-600 hover:text-[#0F2942] font-bold flex items-center space-x-1"
                             >
@@ -1475,130 +1652,6 @@ export default function PjDashboard() {
           </div>
         )}
 
-        {/* Modal: Buka Sesi Pertemuan Baru */}
-        {showNewSessionModal && activeCourse && (
-          <div className="fixed inset-0 z-50 bg-[#0F2942]/55 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
-              <h3 className="text-base font-extrabold text-[#0F2942]">Buka Sesi Presensi Perkuliahan</h3>
-              <p className="text-xs text-slate-500 mt-0.5 mb-4">
-                Mata Kuliah: <span className="font-bold text-[#1D70B8]">{activeCourse.name}</span>
-              </p>
-
-              <form onSubmit={handleCreateSession} className="space-y-3.5 text-xs">
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-1">Pertemuan Ke</label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={16}
-                      value={newMeetingNum}
-                      onChange={(e) => setNewMeetingNum(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#1D70B8]"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-1">Tanggal</label>
-                    <input
-                      type="date"
-                      value={newDate}
-                      onChange={(e) => setNewDate(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#1D70B8]"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-1">Jam Mulai</label>
-                    <input
-                      type="time"
-                      value={newStartTime}
-                      onChange={(e) => setNewStartTime(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#1D70B8]"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-1">Jam Selesai</label>
-                    <input
-                      type="time"
-                      value={newEndTime}
-                      onChange={(e) => setNewEndTime(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#1D70B8]"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Materi / Topik Pembahasan
-                  </label>
-                  <textarea
-                    rows={2}
-                    placeholder="Contoh: Rukun dan Syarat Waris, Ahli Waris Ashabah..."
-                    value={newTopic}
-                    onChange={(e) => setNewTopic(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#1D70B8]"
-                    required
-                  />
-                </div>
-
-                <div className="p-3.5 bg-[#EBF5FF] border border-[#D0E4F7] rounded-xl space-y-2">
-                  <label className="flex items-center space-x-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={newSelfCheckin}
-                      onChange={(e) => setNewSelfCheckin(e.target.checked)}
-                      className="rounded text-[#1D70B8] focus:ring-[#1D70B8]"
-                    />
-                    <span className="font-bold text-[#0F2942]">
-                      Buka Presensi Mandiri Mahasiswa
-                    </span>
-                  </label>
-                  {newSelfCheckin && (
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                        Kode Token Verifikasi (4-Digit)
-                      </label>
-                      <input
-                        type="text"
-                        maxLength={6}
-                        value={newCheckinCode}
-                        onChange={(e) => setNewCheckinCode(e.target.value)}
-                        placeholder="Contoh: 2501"
-                        className="w-full px-3 py-1.5 font-mono text-center tracking-widest rounded-lg border border-[#D0E4F7] bg-white font-bold text-[#1D70B8]"
-                      />
-                      <p className="text-[10px] text-slate-500 mt-1">
-                        Bagikan kode ini ke rekan kelas yang hadir di ruangan.
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                <div className="pt-2 flex items-center space-x-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowNewSessionModal(false)}
-                    className="btn-sscasn-secondary w-1/3 py-2.5 rounded-full font-bold"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="submit"
-                    className="btn-sscasn-primary w-2/3 py-2.5 rounded-full font-bold"
-                  >
-                    Simpan & Buka Sesi
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
-
         {/* Modal: Tambah Materi / Tugas */}
         {showAddMaterialModal && activeCourse && (
           <div className="fixed inset-0 z-50 bg-[#0F2942]/55 backdrop-blur-xs flex items-center justify-center p-4">
@@ -1613,7 +1666,7 @@ export default function PjDashboard() {
                   <label className="block font-bold text-slate-700 mb-1">Judul Dokumen / Materi</label>
                   <input
                     type="text"
-                    placeholder="Contoh: Makalah Kelompok 1 - Faraidh"
+                    placeholder="Contoh: Makalah Kelompok 1 - Algoritma"
                     value={matTitle}
                     onChange={(e) => setMatTitle(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#1D70B8]"
@@ -1707,7 +1760,7 @@ export default function PjDashboard() {
                 </button>
               </div>
 
-              <div className="p-5 overflow-y-auto flex-1 text-xs space-y-4">
+              <div data-lenis-prevent className="p-5 overflow-y-auto flex-1 text-xs space-y-4">
                 <div className="space-y-3 bg-[#F4F7FA] p-3.5 rounded-xl border border-slate-200">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center space-x-2">
@@ -1747,7 +1800,7 @@ export default function PjDashboard() {
                   </div>
                 </div>
 
-                <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+                <div data-lenis-prevent className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
                   {students
                     .filter((s) =>
                       s.name.toLowerCase().includes(searchEnrollQuery.toLowerCase()) ||
