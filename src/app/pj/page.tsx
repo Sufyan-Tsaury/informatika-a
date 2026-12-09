@@ -447,13 +447,13 @@ export default function PjDashboard() {
     if (!isCreatingSessionInline || !activeCourse) return null;
 
     return (
-      <div className="p-3.5 sm:p-4 rounded-xl bg-[#F4F7FA] border border-[#D0E4F7] space-y-3 animate-in fade-in duration-150">
-        <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80">
+      <div className="p-3 sm:p-4 rounded-xl bg-[#F4F7FA] border border-[#D0E4F7] space-y-2.5 animate-in fade-in duration-150">
+        <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
           <div>
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1D70B8] block">
               Pengaturan Sesi Manual
             </span>
-            <h4 className="text-xs sm:text-sm font-extrabold text-[#0F2942]">
+            <h4 className="text-xs font-extrabold text-[#0F2942]">
               Buka Sesi Baru — {activeCourse.name}
             </h4>
           </div>
@@ -467,8 +467,8 @@ export default function PjDashboard() {
           </button>
         </div>
 
-        <form onSubmit={handleCreateSession} className="space-y-3 text-xs">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <form onSubmit={handleCreateSession} className="space-y-2.5 text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div>
               <label className="block font-bold text-[#0F2942] mb-1 text-[11px]">Pertemuan Ke-</label>
               <input
@@ -525,12 +525,12 @@ export default function PjDashboard() {
               placeholder={`Contoh: Perkuliahan Pertemuan ke-${newMeetingNum}`}
               value={newTopic}
               onChange={(e) => setNewTopic(e.target.value)}
-              className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-medium text-[#0F2942] focus:outline-none focus:border-[#1D70B8]"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-medium text-[#0F2942] focus:outline-none focus:border-[#1D70B8]"
               required
             />
           </div>
 
-          <div className="p-2.5 sm:p-3 bg-white border border-[#D0E4F7] rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="p-2.5 bg-white border border-[#D0E4F7] rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <label className="flex items-center space-x-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -559,7 +559,7 @@ export default function PjDashboard() {
                   value={newCheckinCode}
                   onChange={(e) => setNewCheckinCode(e.target.value)}
                   placeholder="2501"
-                  className="w-20 px-2.5 py-1 font-mono text-center tracking-widest rounded-lg border border-[#D0E4F7] bg-[#EBF5FF]/60 font-extrabold text-[#1D70B8] focus:outline-none focus:border-[#1D70B8]"
+                  className="w-20 px-2 py-1 font-mono text-center tracking-widest rounded-lg border border-[#D0E4F7] bg-[#EBF5FF]/60 font-extrabold text-[#1D70B8] focus:outline-none focus:border-[#1D70B8]"
                 />
               </div>
             )}
@@ -569,13 +569,13 @@ export default function PjDashboard() {
             <button
               type="button"
               onClick={() => setIsCreatingSessionInline(false)}
-              className="btn-sscasn-secondary px-3.5 py-1.5 rounded-full font-bold text-xs"
+              className="btn-sscasn-secondary px-3 py-1.5 rounded-full font-bold text-xs"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="btn-sscasn-primary px-4 py-1.5 rounded-full font-bold text-xs flex items-center space-x-1.5"
+              className="btn-sscasn-primary px-3.5 py-1.5 rounded-full font-bold text-xs flex items-center space-x-1"
             >
               <Check className="w-3.5 h-3.5" />
               <span>Simpan & Buka Sesi</span>
@@ -614,10 +614,10 @@ export default function PjDashboard() {
 
   return (
     <>
-      <div className={`w-full max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5 pb-20 md:pb-10 ${showPrintModal ? 'print:hidden' : ''}`}>
+      <div className={`w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 pb-20 md:pb-10 ${showPrintModal ? 'print:hidden' : ''}`}>
         {/* Toast Feedback */}
         {toastNotice && (
-          <div className="fixed bottom-5 right-4 left-4 sm:left-auto sm:right-6 z-50 bg-[#0B3B66] text-white px-4 py-2.5 rounded-xl shadow-lg border border-sky-400/30 flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-bottom-4">
+          <div className="fixed bottom-5 right-4 left-4 sm:left-auto sm:right-6 z-50 bg-[#0B3B66] text-white px-3.5 py-2.5 rounded-xl shadow-lg border border-sky-400/30 flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-bottom-4">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>{toastNotice}</span>
           </div>
@@ -635,7 +635,7 @@ export default function PjDashboard() {
               <span>Portal Mahasiswa</span>
             </Link>
             <span>/</span>
-            <span className="font-bold text-[#0F2942]">Portal PJ</span>
+            <span className="font-bold text-[#0F2942]">Portal PJ Presensi</span>
           </div>
 
           <div className="flex items-center space-x-1.5">
@@ -658,88 +658,91 @@ export default function PjDashboard() {
           </div>
         </div>
 
-        {/* Compact Course Selector */}
-        <div className="space-y-2">
+        {/* Course Selector Grid (Tetap Bulat Seperti Awal) */}
+        <div className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-extrabold text-[#0F2942] uppercase tracking-wider flex items-center space-x-1.5">
-              <BookOpen className="w-3.5 h-3.5 text-[#1D70B8]" />
-              <span>Mata Kuliah ({courses.length})</span>
+            <h2 className="text-xs sm:text-sm font-extrabold text-[#0F2942] uppercase tracking-wider flex items-center space-x-2">
+              <BookOpen className="w-4 h-4 text-[#1D70B8]" />
+              <span>Pilih Mata Kuliah ({courses.length})</span>
             </h2>
             <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#EBF5FF] text-[#1D70B8] border border-[#D0E4F7]">
-              {myAssignedCourses.length} MK Anda
+              {myAssignedCourses.length} Ditugaskan ke Anda
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-            {courses.map((c) => {
-              const isAssigned =
-                isAdmin ||
-                (Array.isArray(c?.pjNims) && c.pjNims.some((pNim) => String(pNim || '').trim() === userNim));
-              const isTodayMK = (c?.day || '').toLowerCase().trim().includes(todayDayName.toLowerCase().trim());
-              const isSelected = c.id === activeCourseId;
-              const isPjToday = isAssigned && isTodayMK;
+          <div className="sscasn-card p-3.5 sm:p-5">
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-y-4 gap-x-2 sm:gap-3.5 py-0.5">
+              {courses.map((c) => {
+                const isAssigned =
+                  isAdmin ||
+                  (Array.isArray(c?.pjNims) && c.pjNims.some((pNim) => String(pNim || '').trim() === userNim));
+                const isTodayMK = (c?.day || '').toLowerCase().trim().includes(todayDayName.toLowerCase().trim());
+                const isSelected = c.id === activeCourseId;
+                const isPjToday = isAssigned && isTodayMK;
 
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveCourseId(c.id);
-                    setActiveSessionId('');
-                  }}
-                  className={`p-2.5 rounded-xl border text-left transition-all flex items-center gap-2.5 focus:outline-none ${
-                    isSelected
-                      ? 'bg-[#EBF5FF]/80 border-[#1D70B8] ring-2 ring-[#1D70B8]/15 shadow-2xs'
-                      : isAssigned
-                      ? 'bg-white border-slate-200/90 hover:border-[#1D70B8]/50'
-                      : 'bg-slate-50/80 border-slate-200/70 opacity-75 hover:opacity-100'
-                  }`}
-                >
-                  <div
-                    className={`relative w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                      isPjToday
-                        ? 'bg-[#1D70B8] text-white'
-                        : isAssigned
-                        ? 'bg-[#EBF5FF] text-[#1D70B8] border border-[#D0E4F7]'
-                        : 'bg-slate-200/70 text-slate-400'
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveCourseId(c.id);
+                      setActiveSessionId('');
+                    }}
+                    className={`group flex flex-col items-center text-center focus:outline-none transition-all hover:-translate-y-0.5 ${
+                      isSelected ? 'opacity-100' : 'opacity-85 hover:opacity-100'
                     }`}
                   >
-                    {isAssigned ? (
-                      <BookOpen className="w-4 h-4" />
-                    ) : (
-                      <Lock className="w-3.5 h-3.5" />
-                    )}
-                    {isPjToday && (
-                      <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white" />
-                    )}
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <p
-                      className={`text-[11px] sm:text-xs font-extrabold truncate leading-tight ${
-                        isSelected ? 'text-[#1D70B8]' : 'text-[#0F2942]'
+                    <div
+                      className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-full p-1 transition-all flex flex-col items-center justify-center border-2 ${
+                        isPjToday
+                          ? isSelected
+                            ? 'bg-[#1D70B8] text-white border-[#0B3B66] ring-4 ring-[#1D70B8]/25 shadow-md'
+                            : 'bg-[#1D70B8] text-white border-[#38BDF8] shadow-sm'
+                          : isAssigned
+                          ? isSelected
+                            ? 'bg-[#EBF5FF] text-[#1D70B8] border-[#1D70B8] ring-4 ring-[#1D70B8]/20 shadow-sm'
+                            : 'bg-[#EBF5FF]/80 text-[#1D70B8] border-[#D0E4F7] hover:border-[#1D70B8]'
+                          : isSelected
+                          ? 'bg-slate-100 text-slate-600 border-slate-400 ring-4 ring-slate-200'
+                          : 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
-                      {c.name}
-                    </p>
-                    <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-slate-500 font-medium">
-                      <span>{c.day || c.code}</span>
-                      {isPjToday && (
-                        <span className="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 font-bold text-[9px]">
-                          Hari Ini
-                        </span>
+                      {isPjToday ? (
+                        <>
+                          <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-white group-hover:scale-110 transition-transform mb-0.5" />
+                          <span className="text-[8px] font-extrabold uppercase tracking-wider text-sky-100">
+                            Buka
+                          </span>
+                          <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white shadow-xs animate-pulse" />
+                        </>
+                      ) : (
+                        <>
+                          <Lock className={`w-4 h-4 sm:w-5 sm:h-5 mb-0.5 ${isAssigned ? 'text-[#1D70B8]' : 'text-slate-400'}`} />
+                          <span className={`text-[8px] font-bold ${isAssigned ? 'text-[#1D70B8]' : 'text-slate-400'}`}>
+                            {isAssigned ? c.day : 'Kunci'}
+                          </span>
+                        </>
                       )}
                     </div>
-                  </div>
-                </button>
-              );
-            })}
+
+                    <h3 className={`mt-1.5 font-bold text-[10px] sm:text-xs line-clamp-2 leading-tight px-0.5 max-w-[95px] sm:max-w-[115px] ${
+                      isSelected ? 'text-[#1D70B8] font-extrabold' : 'text-[#0F2942] group-hover:text-[#1D70B8]'
+                    }`}>
+                      {c.name}
+                    </h3>
+                    <span className="text-[9px] text-slate-400 font-semibold line-clamp-1 mt-0.5">
+                      {c.day ? `${c.day}` : c.code}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
         {/* ISOLATION NOTICE IF NOT ASSIGNED */}
         {!isUserAssignedToActiveCourse && activeCourse && (
-          <div className="sscasn-card p-3.5 sm:p-4 bg-[#F8FAFC] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="sscasn-card p-3.5 bg-[#F8FAFC] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
             <div className="flex items-center space-x-2.5">
               <div className="w-9 h-9 rounded-xl bg-slate-200/80 text-slate-600 flex items-center justify-center shrink-0">
                 <Lock className="w-4 h-4" />
@@ -749,7 +752,7 @@ export default function PjDashboard() {
                   Akses Terkunci: Anda bukan PJ untuk {activeCourse.name}
                 </h3>
                 <p className="text-[11px] text-slate-500">
-                  Pilih mata kuliah yang ditugaskan kepada Anda pada daftar di atas.
+                  Silakan pilih mata kuliah yang ditugaskan kepada Anda pada daftar di atas.
                 </p>
               </div>
             </div>
@@ -766,36 +769,36 @@ export default function PjDashboard() {
           </div>
         )}
 
-        {/* MAIN CONTENT FOR AUTHORIZED USER */}
+        {/* MAIN CONTENT FOR AUTHORIZED USER (Compact & Responsive Layout) */}
         {isUserAssignedToActiveCourse && activeCourse && (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {/* Compact Active Course Overview Card */}
-            <div className="sscasn-profile-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
-              <div className="space-y-1">
+            <div className="sscasn-profile-card p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#EBF5FF] text-[#1D70B8] border border-[#D0E4F7]">
+                  <span className="text-[10px] sm:text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#EBF5FF] text-[#1D70B8] border border-[#D0E4F7]">
                     {activeCourse.code} • {activeCourse.sks} SKS
                   </span>
-                  <span className="text-[11px] text-slate-500 font-bold">
+                  <span className="text-[10px] sm:text-[11px] text-slate-500 font-bold">
                     Sem {activeCourse.semester}
                   </span>
                   {isCourseDayToday ? (
-                    <span className="inline-flex items-center space-x-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="inline-flex items-center space-x-1 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                       <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                       <span>Hari Ini ({activeCourse.day})</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center space-x-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                    <span className="inline-flex items-center space-x-1 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
                       <Clock className="w-3 h-3 text-slate-500" />
                       <span>Jadwal: {activeCourse.day}</span>
                     </span>
                   )}
                 </div>
 
-                <h2 className="text-lg sm:text-xl font-extrabold text-[#0F2942] leading-snug">
+                <h2 className="text-base sm:text-lg font-extrabold text-[#0F2942] mt-1 leading-snug">
                   {activeCourse.name}
                 </h2>
-                <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-[11px] sm:text-xs text-slate-600">
+                <div className="flex flex-wrap items-center gap-y-0.5 gap-x-2.5 text-[11px] text-slate-600 mt-0.5">
                   <span>
                     Dosen: <strong className="text-[#0F2942]">{activeCourse.dosen}</strong>
                   </span>
@@ -813,11 +816,11 @@ export default function PjDashboard() {
               </div>
 
               {/* Compact Top Toolbar Actions */}
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={handleOpenEnrollModal}
-                  className="btn-sscasn-secondary px-3 py-1.5 rounded-full text-xs font-bold flex items-center space-x-1.5"
+                  className="btn-sscasn-secondary px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold flex items-center space-x-1"
                 >
                   <Users className="w-3.5 h-3.5 text-[#1D70B8] shrink-0" />
                   <span>Peserta ({enrolledCourseStudents.length})</span>
@@ -834,7 +837,7 @@ export default function PjDashboard() {
                     )
                   }
                   title="Download Rekapitulasi Presensi Semester"
-                  className="px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-full text-xs font-bold transition-colors flex items-center space-x-1.5"
+                  className="px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-full text-[11px] sm:text-xs font-bold transition-colors flex items-center space-x-1"
                 >
                   <Download className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   <span>Rekap Excel</span>
@@ -852,13 +855,13 @@ export default function PjDashboard() {
                           : 'Mode Simulasi Admin: Dinonaktifkan.'
                       );
                     }}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center space-x-1.5 border ${
+                    className={`px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center space-x-1 border ${
                       adminSimulateOpen
                         ? 'bg-[#1D70B8] text-white border-[#1D70B8]'
                         : 'bg-[#0B3B66] text-white border-[#0B3B66] hover:bg-[#0F2942]'
                     }`}
                   >
-                    <Unlock className="w-3.5 h-3.5" />
+                    <Unlock className="w-3 h-3" />
                     <span>{adminSimulateOpen ? 'Simulasi Aktif' : 'Simulasi Buka'}</span>
                   </button>
                 )}
@@ -870,7 +873,7 @@ export default function PjDashboard() {
               <button
                 type="button"
                 onClick={() => setActiveTab('ABSENSI')}
-                className={`py-2 px-2.5 rounded-lg transition-all flex items-center justify-center space-x-1.5 ${
+                className={`py-1.5 px-2 rounded-lg transition-all flex items-center justify-center space-x-1.5 ${
                   activeTab === 'ABSENSI'
                     ? 'bg-white text-[#1D70B8] shadow-2xs'
                     : 'text-slate-600 hover:text-[#0F2942]'
@@ -885,7 +888,7 @@ export default function PjDashboard() {
               <button
                 type="button"
                 onClick={() => setActiveTab('ARSIP')}
-                className={`py-2 px-2.5 rounded-lg transition-all flex items-center justify-center space-x-1.5 ${
+                className={`py-1.5 px-2 rounded-lg transition-all flex items-center justify-center space-x-1.5 ${
                   activeTab === 'ARSIP'
                     ? 'bg-white text-[#1D70B8] shadow-2xs'
                     : 'text-slate-600 hover:text-[#0F2942]'
@@ -897,7 +900,7 @@ export default function PjDashboard() {
               <button
                 type="button"
                 onClick={() => setActiveTab('MATERI')}
-                className={`py-2 px-2.5 rounded-lg transition-all flex items-center justify-center space-x-1.5 ${
+                className={`py-1.5 px-2 rounded-lg transition-all flex items-center justify-center space-x-1.5 ${
                   activeTab === 'MATERI'
                     ? 'bg-white text-[#1D70B8] shadow-2xs'
                     : 'text-slate-600 hover:text-[#0F2942]'
@@ -910,17 +913,17 @@ export default function PjDashboard() {
 
             {/* TAB 1: ABSENSI MAHASISWA */}
             {activeTab === 'ABSENSI' && (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {!isAttendanceUnlocked ? (
-                  <div className="sscasn-card p-6 sm:p-8 text-center space-y-3">
-                    <div className="w-12 h-12 rounded-2xl bg-[#EBF5FF] text-[#1D70B8] mx-auto flex items-center justify-center border border-[#D0E4F7]">
-                      <Lock className="w-6 h-6" />
+                  <div className="sscasn-card p-5 sm:p-7 text-center space-y-2.5">
+                    <div className="w-11 h-11 rounded-2xl bg-[#EBF5FF] text-[#1D70B8] mx-auto flex items-center justify-center border border-[#D0E4F7]">
+                      <Lock className="w-5 h-5" />
                     </div>
-                    <div className="max-w-md mx-auto space-y-1.5">
+                    <div className="max-w-md mx-auto space-y-1">
                       <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EBF5FF] text-[#1D70B8] border border-[#D0E4F7]">
                         Presensi Terkunci
                       </span>
-                      <h3 className="text-sm sm:text-base font-extrabold text-[#0F2942] pt-1">
+                      <h3 className="text-sm font-extrabold text-[#0F2942] pt-1">
                         Dibuka Hari {activeCourse.day} ({activeCourse.time})
                       </h3>
                       <p className="text-xs text-slate-500 leading-relaxed">
@@ -928,7 +931,7 @@ export default function PjDashboard() {
                       </p>
 
                       {(isAdmin || isUserAssignedToActiveCourse) && (
-                        <div className="pt-2.5 flex flex-wrap items-center justify-center gap-2">
+                        <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
                           <button
                             type="button"
                             onClick={() => {
@@ -958,17 +961,17 @@ export default function PjDashboard() {
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                     {/* Compact Attendance Session Header & Controls */}
-                    <div className="sscasn-card p-3.5 sm:p-5 space-y-3.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                        <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold bg-[#EBF5FF] text-[#1D70B8] border border-[#D0E4F7]">
+                    <div className="sscasn-card p-3 sm:p-4 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                        <div className="flex items-center gap-1.5">
+                          <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#EBF5FF] text-[#1D70B8] border border-[#D0E4F7]">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                             <span>Pertemuan Ke-{currentSession ? currentSession.meetingNumber : activeCourseSessions.length + 1}</span>
                           </span>
                           {currentSession && (
-                            <div className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-[#F4F7FA] border border-slate-200 text-[#0F2942] text-xs font-bold">
+                            <div className="inline-flex items-center space-x-1 px-2 py-1 rounded-full bg-[#F4F7FA] border border-slate-200 text-[#0F2942] text-[11px] font-bold">
                               <Calendar className="w-3 h-3 text-[#1D70B8]" />
                               <input
                                 type="date"
@@ -992,10 +995,10 @@ export default function PjDashboard() {
                               <button
                                 type="button"
                                 onClick={() => setShowPrintModal(true)}
-                                className="px-3 py-1.5 bg-[#0B3B66] hover:bg-[#0F2942] text-white text-xs font-bold rounded-full transition-all flex items-center space-x-1"
+                                className="px-2.5 py-1 bg-[#0B3B66] hover:bg-[#0F2942] text-white text-[11px] font-bold rounded-full transition-all flex items-center space-x-1"
                                 title="Cetak Berita Acara & Absensi Resmi (PDF)"
                               >
-                                <Printer className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+                                <Printer className="w-3 h-3 text-sky-300 shrink-0" />
                                 <span>Cetak PDF</span>
                               </button>
                               <button
@@ -1008,10 +1011,10 @@ export default function PjDashboard() {
                                     currentRecords
                                   )
                                 }
-                                className="btn-sscasn-secondary px-3 py-1.5 text-xs font-bold rounded-full flex items-center space-x-1"
+                                className="btn-sscasn-secondary px-2.5 py-1 text-[11px] font-bold rounded-full flex items-center space-x-1"
                                 title="Unduh Data CSV"
                               >
-                                <Download className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                <Download className="w-3 h-3 text-emerald-600 shrink-0" />
                                 <span>CSV</span>
                               </button>
                             </>
@@ -1025,14 +1028,14 @@ export default function PjDashboard() {
                                 handleOpenInlineNewSession();
                               }
                             }}
-                            className={`px-3 py-1.5 text-xs font-bold rounded-full flex items-center space-x-1 transition-all ${
+                            className={`px-2.5 py-1 text-[11px] font-bold rounded-full flex items-center space-x-1 transition-all ${
                               isCreatingSessionInline
                                 ? 'bg-[#EBF5FF] text-[#1D70B8] border border-[#1D70B8]'
                                 : 'btn-sscasn-secondary'
                             }`}
                             title="Buka atau Jadwalkan Sesi Baru Manual"
                           >
-                            <Plus className="w-3.5 h-3.5 text-[#1D70B8]" />
+                            <Plus className="w-3 h-3 text-[#1D70B8]" />
                             <span>{isCreatingSessionInline ? 'Tutup' : 'Sesi Manual'}</span>
                           </button>
                         </div>
@@ -1041,35 +1044,35 @@ export default function PjDashboard() {
                       {/* FORM SESI MANUAL INLINE */}
                       {renderInlineNewSessionForm()}
 
-                      {/* Compact 5 Status Counters + Tandai Semua Hadir */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      {/* Slim 5 Status Counters + Tandai Semua Hadir */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="grid grid-cols-5 gap-1.5 flex-1 text-center">
-                          <div className="py-1.5 px-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">
-                            <span className="text-[10px] font-semibold text-emerald-700 block">Hadir</span>
-                            <strong className="text-xs sm:text-sm font-extrabold">{hadirCount}</strong>
+                          <div className="py-1 px-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 flex flex-col sm:flex-row items-center justify-center sm:gap-1.5">
+                            <span className="text-[10px] font-semibold text-emerald-700">Hadir</span>
+                            <strong className="text-xs font-extrabold">{hadirCount}</strong>
                           </div>
-                          <div className="py-1.5 px-1 rounded-lg bg-[#EBF5FF] text-[#1D70B8] border border-[#D0E4F7]">
-                            <span className="text-[10px] font-semibold block">Izin</span>
-                            <strong className="text-xs sm:text-sm font-extrabold">{izinCount}</strong>
+                          <div className="py-1 px-1 rounded-lg bg-[#EBF5FF] text-[#1D70B8] border border-[#D0E4F7] flex flex-col sm:flex-row items-center justify-center sm:gap-1.5">
+                            <span className="text-[10px] font-semibold">Izin</span>
+                            <strong className="text-xs font-extrabold">{izinCount}</strong>
                           </div>
-                          <div className="py-1.5 px-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
-                            <span className="text-[10px] font-semibold text-amber-700 block">Sakit</span>
-                            <strong className="text-xs sm:text-sm font-extrabold">{sakitCount}</strong>
+                          <div className="py-1 px-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 flex flex-col sm:flex-row items-center justify-center sm:gap-1.5">
+                            <span className="text-[10px] font-semibold text-amber-700">Sakit</span>
+                            <strong className="text-xs font-extrabold">{sakitCount}</strong>
                           </div>
-                          <div className="py-1.5 px-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-200">
-                            <span className="text-[10px] font-semibold text-purple-700 block">Disp</span>
-                            <strong className="text-xs sm:text-sm font-extrabold">{dispensasiCount}</strong>
+                          <div className="py-1 px-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-200 flex flex-col sm:flex-row items-center justify-center sm:gap-1.5">
+                            <span className="text-[10px] font-semibold text-purple-700">Disp</span>
+                            <strong className="text-xs font-extrabold">{dispensasiCount}</strong>
                           </div>
-                          <div className="py-1.5 px-1 rounded-lg bg-[#FFF1F2] text-[#E11D48] border border-rose-200">
-                            <span className="text-[10px] font-semibold block">Alfa</span>
-                            <strong className="text-xs sm:text-sm font-extrabold">{alpaCount}</strong>
+                          <div className="py-1 px-1 rounded-lg bg-[#FFF1F2] text-[#E11D48] border border-rose-200 flex flex-col sm:flex-row items-center justify-center sm:gap-1.5">
+                            <span className="text-[10px] font-semibold">Alfa</span>
+                            <strong className="text-xs font-extrabold">{alpaCount}</strong>
                           </div>
                         </div>
 
                         <button
                           type="button"
                           onClick={handleMarkAllHadir}
-                          className="btn-sscasn-primary py-2 px-4 rounded-full font-bold text-xs flex items-center justify-center space-x-1.5 shrink-0"
+                          className="btn-sscasn-primary py-1.5 px-3.5 rounded-full font-bold text-[11px] sm:text-xs flex items-center justify-center space-x-1 shrink-0"
                         >
                           <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                           <span>Tandai Semua Hadir</span>
@@ -1079,15 +1082,15 @@ export default function PjDashboard() {
 
                     {/* DAFTAR MAHASISWA & TOMBOL STATUS */}
                     <div className="sscasn-card overflow-hidden">
-                      <div className="p-3 sm:p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                        <div className="relative w-full sm:w-72">
+                      <div className="p-2.5 sm:p-3.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="relative w-full sm:w-64">
                           <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                           <input
                             type="text"
-                            placeholder="Cari nama atau NIM mahasiswa..."
+                            placeholder="Cari nama atau NIM..."
                             value={searchStudent}
                             onChange={(e) => setSearchStudent(e.target.value)}
-                            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#1D70B8] bg-[#F8FAFC] focus:bg-white text-[#0F2942]"
+                            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#1D70B8] bg-[#F8FAFC] focus:bg-white text-[#0F2942]"
                           />
                         </div>
                         <span className="text-[11px] text-slate-500 font-semibold">
@@ -1104,7 +1107,7 @@ export default function PjDashboard() {
                           const currentStatus: AttendanceStatus = rec ? rec.status : 'HADIR';
 
                           return (
-                            <div key={st.nim} className="p-3 space-y-2 hover:bg-[#F8FAFC] transition-colors">
+                            <div key={st.nim} className="p-2.5 space-y-1.5 hover:bg-[#F8FAFC] transition-colors">
                               <div className="flex items-center justify-between gap-2">
                                 <div className="min-w-0">
                                   <div className="flex items-center space-x-1.5">
@@ -1113,7 +1116,7 @@ export default function PjDashboard() {
                                     </span>
                                     <h4 className="text-xs font-extrabold text-[#0F2942] truncate">{st.name}</h4>
                                   </div>
-                                  <p className="text-[10px] font-mono text-slate-500 mt-0.5">
+                                  <p className="text-[10px] font-mono text-slate-500">
                                     {st.nim} • {st.gender}
                                   </p>
                                 </div>
@@ -1126,7 +1129,7 @@ export default function PjDashboard() {
                                 <button
                                   type="button"
                                   onClick={() => handleStatusChange(st.nim, 'HADIR')}
-                                  className={`py-1.5 text-[10px] font-bold rounded-lg transition-all ${
+                                  className={`py-1 text-[10px] font-bold rounded-md transition-all ${
                                     currentStatus === 'HADIR'
                                       ? 'bg-emerald-600 text-white shadow-2xs'
                                       : 'bg-slate-50 hover:bg-emerald-50 text-emerald-700 border border-emerald-200'
@@ -1137,7 +1140,7 @@ export default function PjDashboard() {
                                 <button
                                   type="button"
                                   onClick={() => handleStatusChange(st.nim, 'IZIN')}
-                                  className={`py-1.5 text-[10px] font-bold rounded-lg transition-all ${
+                                  className={`py-1 text-[10px] font-bold rounded-md transition-all ${
                                     currentStatus === 'IZIN'
                                       ? 'bg-[#1D70B8] text-white shadow-2xs'
                                       : 'bg-slate-50 hover:bg-[#EBF5FF] text-[#1D70B8] border border-[#D0E4F7]'
@@ -1148,7 +1151,7 @@ export default function PjDashboard() {
                                 <button
                                   type="button"
                                   onClick={() => handleStatusChange(st.nim, 'SAKIT')}
-                                  className={`py-1.5 text-[10px] font-bold rounded-lg transition-all ${
+                                  className={`py-1 text-[10px] font-bold rounded-md transition-all ${
                                     currentStatus === 'SAKIT'
                                       ? 'bg-amber-500 text-white shadow-2xs'
                                       : 'bg-slate-50 hover:bg-amber-50 text-amber-700 border border-amber-200'
@@ -1159,7 +1162,7 @@ export default function PjDashboard() {
                                 <button
                                   type="button"
                                   onClick={() => handleStatusChange(st.nim, 'DISPENSASI')}
-                                  className={`py-1.5 text-[10px] font-bold rounded-lg transition-all ${
+                                  className={`py-1 text-[10px] font-bold rounded-md transition-all ${
                                     currentStatus === 'DISPENSASI'
                                       ? 'bg-purple-600 text-white shadow-2xs'
                                       : 'bg-slate-50 hover:bg-purple-50 text-purple-700 border border-purple-200'
@@ -1170,7 +1173,7 @@ export default function PjDashboard() {
                                 <button
                                   type="button"
                                   onClick={() => handleStatusChange(st.nim, 'ALPA')}
-                                  className={`py-1.5 text-[10px] font-bold rounded-lg transition-all ${
+                                  className={`py-1 text-[10px] font-bold rounded-md transition-all ${
                                     currentStatus === 'ALPA'
                                       ? 'bg-[#E11D48] text-white shadow-2xs'
                                       : 'bg-slate-50 hover:bg-[#FFF1F2] text-[#E11D48] border border-rose-200'
@@ -1189,11 +1192,11 @@ export default function PjDashboard() {
                         <table className="w-full text-left text-xs border-collapse">
                           <thead>
                             <tr className="bg-[#F4F7FA] border-b border-slate-200 text-[#0F2942] font-extrabold uppercase text-[10px]">
-                              <th className="py-2.5 px-3 text-center w-10">No</th>
-                              <th className="py-2.5 px-3 w-28">NIM</th>
-                              <th className="py-2.5 px-3">Nama Mahasiswa</th>
-                              <th className="py-2.5 px-2 text-center w-10">L/P</th>
-                              <th className="py-2.5 px-3 text-center">Status Kehadiran</th>
+                              <th className="py-2 px-3 text-center w-10">No</th>
+                              <th className="py-2 px-3 w-28">NIM</th>
+                              <th className="py-2 px-3">Nama Mahasiswa</th>
+                              <th className="py-2 px-2 text-center w-10">L/P</th>
+                              <th className="py-2 px-3 text-center">Status Kehadiran</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100">
@@ -1302,13 +1305,13 @@ export default function PjDashboard() {
 
             {/* TAB 2: ARSIP PERTEMUAN SEBELUMNYA */}
             {activeTab === 'ARSIP' && (
-              <div className="space-y-3.5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h3 className="text-xs sm:text-sm font-extrabold text-[#0F2942] uppercase tracking-wider">
                       Riwayat Pertemuan ({activeCourseSessions.length})
                     </h3>
-                    <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                    <p className="text-[11px] text-slate-500 mt-0.5">
                       Arsip presensi pertemuan mata kuliah {activeCourse.name}.
                     </p>
                   </div>
@@ -1321,7 +1324,7 @@ export default function PjDashboard() {
                         handleOpenInlineNewSession();
                       }
                     }}
-                    className="btn-sscasn-primary px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center space-x-1.5 w-fit"
+                    className="btn-sscasn-primary px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold flex items-center space-x-1 w-fit"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>{isCreatingSessionInline ? 'Tutup Form' : 'Tambah Pertemuan Manual'}</span>
@@ -1353,7 +1356,7 @@ export default function PjDashboard() {
                       return (
                         <div
                           key={sess.id}
-                          className="sscasn-card p-3.5 space-y-2.5 hover:border-[#1D70B8]/50 transition-colors"
+                          className="sscasn-card p-3.5 space-y-2 hover:border-[#1D70B8]/50 transition-colors"
                         >
                           <div className="flex items-start justify-between">
                             <div>
@@ -1429,20 +1432,20 @@ export default function PjDashboard() {
 
             {/* TAB 3: BERKAS MATERI & TUGAS */}
             {activeTab === 'MATERI' && (
-              <div className="space-y-3.5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h3 className="text-xs sm:text-sm font-extrabold text-[#0F2942] uppercase tracking-wider">
                       Repositori Berkas & Tugas ({materials.filter((m) => m.courseId === activeCourse.id).length})
                     </h3>
-                    <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                    <p className="text-[11px] text-slate-500 mt-0.5">
                       Modul, RPS, materi presentasi, dan berkas tugas untuk {activeCourse.name}.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowAddMaterialModal(true)}
-                    className="btn-sscasn-primary px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center space-x-1.5 w-fit"
+                    className="btn-sscasn-primary px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold flex items-center space-x-1 w-fit"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Unggah Berkas Baru</span>
