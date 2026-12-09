@@ -23,6 +23,7 @@ export interface Course {
   day: string;
   time: string;
   room: string;
+  icon?: string;
   pjNims: string[]; // List of student NIMs assigned as Penanggung Jawab
   description: string;
   driveLink?: string;
@@ -118,4 +119,3 @@ export interface LibraryItem {
   uploadedByName: string;
   uploadedAt: string;
 }
-
