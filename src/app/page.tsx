@@ -17,8 +17,29 @@ import { Course, Announcement, Student, AuthSession } from '@/lib/types';
 import { detectMeetingPlatform } from '@/lib/meetUtils';
 import ModalDialog from '@/components/common/ModalDialog';
 
-function getCourseIconSrc(_courseName: string): string {
-  return '/logo.png';
+function getCourseIconSrc(courseName: string): string {
+  const normalized = (courseName || '').toLowerCase().trim();
+
+  if (normalized.includes('keamanan siber')) return '/Dasar Keamanan Siber.webp';
+  if (normalized.includes('etika profesi') || normalized.includes('literasi digital')) {
+    return '/Etika Profesi & Literasi Digital.webp';
+  }
+  if (normalized.includes('interaksi manusia') || normalized.includes('imk')) {
+    return '/Interaksi Manusia & Komputer.webp';
+  }
+  if (normalized.includes('jaringan komputer')) return '/Jaringan Komputer.webp';
+  if (normalized.includes('pemrograman web')) return '/Pemrograman Web Lanjut.webp';
+  if (normalized.includes('kecerdasan buatan')) return '/Pengantar Kecerdasan Buatan.webp';
+  if (normalized.includes('rekayasa perangkat lunak') || normalized.includes('rpl')) {
+    return '/Rekayasa Perangkat Lunak.webp';
+  }
+  if (normalized.includes('basis data')) return '/Sistem Basis Data.webp';
+  if (normalized.includes('sistem operasi')) return '/Sistem Operasi.webp';
+  if (normalized.includes('struktur data') || normalized.includes('algoritma')) {
+    return '/Struktur Data & Algoritma.webp';
+  }
+
+  return '/logo.webp';
 }
 
 function AnimatedCounter({
@@ -260,7 +281,7 @@ export default function HomePage() {
           <div className="flex flex-col items-center">
             <div className="flex justify-center mb-6 animate-fade-up">
               <img
-                src="/logo.png"
+                src="/logo.webp"
                 alt="Logo Resmi Informatika A"
                 className="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-[0_12px_26px_rgba(7,26,48,0.45)]"
               />
@@ -416,7 +437,7 @@ export default function HomePage() {
             <div className="sscasn-card p-6 sm:p-8">
               <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-x-4 gap-y-6 sm:gap-x-6 sm:gap-y-8">
                 {courses.map((c) => {
-                  const iconSrc = getCourseIconSrc(c.name);
+                  const iconSrc = c.icon && c.icon.trim() ? c.icon : getCourseIconSrc(c.name);
 
                   return (
                     <Link
@@ -429,6 +450,9 @@ export default function HomePage() {
                           src={iconSrc}
                           alt={c.name}
                           loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.src = '/logo.webp';
+                          }}
                           className="w-full h-full object-contain drop-shadow-[0_8px_14px_rgba(15,41,66,0.12)]"
                         />
                       </div>

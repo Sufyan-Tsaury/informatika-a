@@ -41,8 +41,44 @@ import AttendanceSheetPrint from '@/components/attendance/AttendanceSheetPrint';
 import { exportSingleSessionCsv } from '@/lib/exportUtils';
 import confetti from 'canvas-confetti';
 
-function getCourseIconSrc(_courseName: string): string {
-  return '/logo.png';
+const AVAILABLE_COURSE_ICONS = [
+  { label: 'Otomatis Sesuai Nama MK', value: '' },
+  { label: 'Struktur Data & Algoritma', value: '/Struktur Data & Algoritma.webp' },
+  { label: 'Sistem Basis Data', value: '/Sistem Basis Data.webp' },
+  { label: 'Pemrograman Web Lanjut', value: '/Pemrograman Web Lanjut.webp' },
+  { label: 'Jaringan Komputer', value: '/Jaringan Komputer.webp' },
+  { label: 'Sistem Operasi', value: '/Sistem Operasi.webp' },
+  { label: 'Rekayasa Perangkat Lunak', value: '/Rekayasa Perangkat Lunak.webp' },
+  { label: 'Pengantar Kecerdasan Buatan', value: '/Pengantar Kecerdasan Buatan.webp' },
+  { label: 'Interaksi Manusia & Komputer', value: '/Interaksi Manusia & Komputer.webp' },
+  { label: 'Dasar Keamanan Siber', value: '/Dasar Keamanan Siber.webp' },
+  { label: 'Etika Profesi & Literasi Digital', value: '/Etika Profesi & Literasi Digital.webp' },
+  { label: 'Logo Informatika A (Default)', value: '/logo.webp' },
+];
+
+function getCourseIconSrc(courseName: string): string {
+  const normalized = (courseName || '').toLowerCase().trim();
+
+  if (normalized.includes('keamanan siber')) return '/Dasar Keamanan Siber.webp';
+  if (normalized.includes('etika profesi') || normalized.includes('literasi digital')) {
+    return '/Etika Profesi & Literasi Digital.webp';
+  }
+  if (normalized.includes('interaksi manusia') || normalized.includes('imk')) {
+    return '/Interaksi Manusia & Komputer.webp';
+  }
+  if (normalized.includes('jaringan komputer')) return '/Jaringan Komputer.webp';
+  if (normalized.includes('pemrograman web')) return '/Pemrograman Web Lanjut.webp';
+  if (normalized.includes('kecerdasan buatan')) return '/Pengantar Kecerdasan Buatan.webp';
+  if (normalized.includes('rekayasa perangkat lunak') || normalized.includes('rpl')) {
+    return '/Rekayasa Perangkat Lunak.webp';
+  }
+  if (normalized.includes('basis data')) return '/Sistem Basis Data.webp';
+  if (normalized.includes('sistem operasi')) return '/Sistem Operasi.webp';
+  if (normalized.includes('struktur data') || normalized.includes('algoritma')) {
+    return '/Struktur Data & Algoritma.webp';
+  }
+
+  return '/logo.webp';
 }
 
 export default function AdminDashboard() {
@@ -162,6 +198,7 @@ export default function AdminDashboard() {
   const [editCourseRoom, setEditCourseRoom] = useState('');
   const [editCourseSks, setEditCourseSks] = useState<number>(2);
   const [editCourseSemester, setEditCourseSemester] = useState<number>(3);
+  const [editCourseIcon, setEditCourseIcon] = useState('');
   const [editCourseDrive, setEditCourseDrive] = useState('');
   const [editCourseMeetingUrl, setEditCourseMeetingUrl] = useState('');
   const [courseEditNotice, setCourseEditNotice] = useState<string | null>(null);
@@ -176,6 +213,7 @@ export default function AdminDashboard() {
   const [newCourseRoom, setNewCourseRoom] = useState('G 204');
   const [newCourseSks, setNewCourseSks] = useState<number>(2);
   const [newCourseSemester, setNewCourseSemester] = useState<number>(4);
+  const [newCourseIcon, setNewCourseIcon] = useState('');
   const [newCourseDrive, setNewCourseDrive] = useState('');
   const [newCourseMeetingUrl, setNewCourseMeetingUrl] = useState('');
 
@@ -189,6 +227,7 @@ export default function AdminDashboard() {
     setEditCourseRoom(course.room || '');
     setEditCourseSks(course.sks !== undefined && course.sks !== null ? course.sks : 2);
     setEditCourseSemester(course.semester || 3);
+    setEditCourseIcon(course.icon || '');
     setEditCourseDrive(course.driveLink || '');
     setEditCourseMeetingUrl(course.meetingUrl || '');
     setCourseEditNotice(null);
@@ -207,6 +246,7 @@ export default function AdminDashboard() {
       room: editCourseRoom.trim(),
       sks: Number(editCourseSks),
       semester: Number(editCourseSemester) || 3,
+      icon: editCourseIcon.trim() || undefined,
       driveLink: editCourseDrive.trim(),
       meetingUrl: editCourseMeetingUrl.trim() || undefined,
     });
@@ -246,6 +286,7 @@ export default function AdminDashboard() {
       room: newCourseRoom.trim() || 'G 204',
       sks: Number(newCourseSks),
       semester: Number(newCourseSemester) || 4,
+      icon: newCourseIcon.trim() || undefined,
       pjNims: [],
       description: `Mata kuliah ${newCourseName.trim()} Semester ${newCourseSemester || 4}`,
       driveLink: newCourseDrive.trim() || '',
@@ -259,6 +300,7 @@ export default function AdminDashboard() {
       setNewCourseCode('');
       setNewCourseName('');
       setNewCourseDosen('');
+      setNewCourseIcon('');
       setNewCourseDrive('');
       setNewCourseMeetingUrl('');
       try {
@@ -490,7 +532,7 @@ export default function AdminDashboard() {
         <div className="md:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
           <div className="flex items-center space-x-2.5">
             <img
-              src="/logo.png"
+              src="/logo.webp"
               alt="Logo Informatika A"
               className="w-8 h-8 object-contain flex-shrink-0"
             />
@@ -535,7 +577,7 @@ export default function AdminDashboard() {
             <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
               <div className="flex items-center space-x-3">
                 <img
-                  src="/logo.png"
+                  src="/logo.webp"
                   alt="Logo Informatika A"
                   className="w-9 h-9 object-contain flex-shrink-0"
                 />
@@ -762,7 +804,7 @@ export default function AdminDashboard() {
                 {/* Simple Course Cards Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
                   {courses.map((crs) => {
-                    const iconSrc = getCourseIconSrc(crs.name);
+                    const iconSrc = crs.icon && crs.icon.trim() ? crs.icon : getCourseIconSrc(crs.name);
 
                     return (
                       <div
@@ -779,6 +821,9 @@ export default function AdminDashboard() {
                               src={iconSrc}
                               alt={crs.name}
                               loading="lazy"
+                              onError={(e) => {
+                                e.currentTarget.src = '/logo.webp';
+                              }}
                               className="w-full h-full object-contain"
                             />
                           </Link>
@@ -2278,7 +2323,7 @@ export default function AdminDashboard() {
                         Setting Mata Kuliah: {editingCourse.name}
                       </h3>
                       <p className="text-xs text-sky-100/90 mt-0.5">
-                        Ubah nama mata kuliah, dosen, hari, jam perkuliahan, dan ruang kelas.
+                        Ubah nama mata kuliah, ikon, dosen, hari, jam perkuliahan, dan ruang kelas.
                       </p>
                     </div>
                     <button
@@ -2317,6 +2362,34 @@ export default function AdminDashboard() {
                           className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-[#1D70B8]"
                           required
                         />
+                      </div>
+                    </div>
+
+                    {/* Pemilih & Pratinjau Ikon Mata Kuliah */}
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">Ikon Mata Kuliah</label>
+                      <div className="flex items-center gap-3">
+                        <div className="w-11 h-11 rounded-xl bg-[#F4F7FA] border border-slate-200 p-1.5 flex items-center justify-center shrink-0">
+                          <img
+                            src={editCourseIcon.trim() || getCourseIconSrc(editCourseName)}
+                            alt="Pratinjau Ikon"
+                            onError={(e) => {
+                              e.currentTarget.src = '/logo.webp';
+                            }}
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                        <select
+                          value={editCourseIcon}
+                          onChange={(e) => setEditCourseIcon(e.target.value)}
+                          className="flex-1 px-3 py-2 rounded-xl border border-slate-300 focus:border-[#1D70B8] bg-white font-semibold"
+                        >
+                          {AVAILABLE_COURSE_ICONS.map((opt) => (
+                            <option key={opt.value || 'auto'} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
                       </div>
                     </div>
 
@@ -2397,7 +2470,7 @@ export default function AdminDashboard() {
                       </label>
                       <input
                         type="text"
-                        placeholder="Contoh: Ruang 05 Fasya / Gedung G - G 204"
+                        placeholder="Contoh: Lab Komputasi 1 / Ruang Teori TI-02"
                         value={editCourseRoom}
                         onChange={(e) => setEditCourseRoom(e.target.value)}
                         className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-[#1D70B8]"
@@ -2502,6 +2575,34 @@ export default function AdminDashboard() {
                       </div>
                     </div>
 
+                    {/* Pemilih & Pratinjau Ikon Mata Kuliah Baru */}
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">Ikon Mata Kuliah</label>
+                      <div className="flex items-center gap-3">
+                        <div className="w-11 h-11 rounded-xl bg-[#F4F7FA] border border-slate-200 p-1.5 flex items-center justify-center shrink-0">
+                          <img
+                            src={newCourseIcon.trim() || getCourseIconSrc(newCourseName)}
+                            alt="Pratinjau Ikon"
+                            onError={(e) => {
+                              e.currentTarget.src = '/logo.webp';
+                            }}
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                        <select
+                          value={newCourseIcon}
+                          onChange={(e) => setNewCourseIcon(e.target.value)}
+                          className="flex-1 px-3 py-2 rounded-xl border border-slate-300 focus:border-[#1D70B8] bg-white font-semibold"
+                        >
+                          {AVAILABLE_COURSE_ICONS.map((opt) => (
+                            <option key={opt.value || 'auto'} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
                     <div>
                       <label className="block font-bold text-slate-700 mb-1">Dosen Pengampu</label>
                       <input
@@ -2577,7 +2678,7 @@ export default function AdminDashboard() {
                       </label>
                       <input
                         type="text"
-                        placeholder="Contoh: Ruang 204 Gedung FASYA"
+                        placeholder="Contoh: Lab Komputasi 1 / Ruang Teori TI-02"
                         value={newCourseRoom}
                         onChange={(e) => setNewCourseRoom(e.target.value)}
                         className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-[#1D70B8]"
