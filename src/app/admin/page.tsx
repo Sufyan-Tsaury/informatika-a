@@ -39,7 +39,6 @@ import {
 import { parsePdfRoster, parseCsvRoster } from '@/lib/pdfParser';
 import AttendanceSheetPrint from '@/components/attendance/AttendanceSheetPrint';
 import { exportSingleSessionCsv } from '@/lib/exportUtils';
-import confetti from 'canvas-confetti';
 
 const AVAILABLE_COURSE_ICONS = [
   { label: 'Otomatis Sesuai Nama MK', value: '' },
@@ -252,9 +251,6 @@ export default function AdminDashboard() {
     });
 
     setCourseEditNotice(`Data mata kuliah "${editCourseName}" berhasil disimpan!`);
-    try {
-      confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
-    } catch {}
 
     setTimeout(() => {
       setEditingCourse(null);
@@ -303,9 +299,6 @@ export default function AdminDashboard() {
       setNewCourseIcon('');
       setNewCourseDrive('');
       setNewCourseMeetingUrl('');
-      try {
-        confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
-      } catch {}
       alert(`Mata kuliah "${newCourse.name}" (${newCourse.code}) berhasil ditambahkan!`);
     } else {
       alert(`Gagal: Mata kuliah dengan ID "${courseId}" sudah terdaftar.`);
@@ -358,9 +351,6 @@ export default function AdminDashboard() {
     if (!enrollCourse) return;
     appStore.setCourseEnrolledStudents(enrollCourse.id, selectedStudentNims);
     setEnrollNotice(`Peserta mata kuliah "${enrollCourse.name}" berhasil disimpan (${selectedStudentNims.length} mahasiswa).`);
-    try {
-      confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
-    } catch {}
     setTimeout(() => {
       setEnrollCourse(null);
       setEnrollNotice(null);
@@ -489,9 +479,6 @@ export default function AdminDashboard() {
     appStore.importStudents(parsedPreview, replace);
     setShowUploadModal(false);
     setParsedPreview([]);
-    try {
-      confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 } });
-    } catch {}
   };
 
   // Handle Create Announcement
@@ -738,7 +725,6 @@ export default function AdminDashboard() {
               </span>
               <Link
                 href="/"
-                target="_blank"
                 className="px-3.5 py-1.5 rounded-lg border border-slate-200 hover:border-[#1D70B8] text-slate-700 hover:text-[#1D70B8] text-xs font-bold hover:bg-[#EBF5FF]/50 flex items-center space-x-1.5 transition-all"
               >
                 <span>Lihat Web</span>
@@ -981,7 +967,6 @@ export default function AdminDashboard() {
 
               const handleCreateSessionForDate = () => {
                 if (!activeRevCourse) return;
-                // Mulai dari pertemuan ke-1 agar tidak meloncat ke angka tinggi dari riwayat/dummy lama
                 const nextMeetingNumber = 1;
                 const timeParts = activeRevCourse.time.replace('WIB', '').replace(/\./g, ':').split('-');
                 const startTime = timeParts[0]?.trim() || '08:00';

@@ -395,7 +395,7 @@ export default function HomePage() {
                     <div className="flex items-center gap-2.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                       <Link
                         href={`/mata-kuliah/${c.id}`}
-                        className="px-4 py-2 rounded-full border border-slate-200 hover:border-[#1D70B8] text-[#0F2942] hover:text-[#1D70B8] font-bold text-xs flex items-center gap-1.5 transition-all hover:-translate-y-0.5"
+                        className="px-4 py-2 rounded-full border border-slate-200 hover:border-[#1D70B8] text-[#0F2942] hover:text-[#1D70B8] font-bold text-xs flex items-center gap-1.5 transition-all hover:-translate-y-0.5 outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]"
                       >
                         <BookOpen className="w-3.5 h-3.5" />
                         <span>Materi</span>
@@ -405,7 +405,7 @@ export default function HomePage() {
                           href={c.meetingUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-4.5 py-2 rounded-full bg-[#1D70B8] hover:bg-[#155996] text-white font-bold text-xs flex items-center gap-1.5 shadow-[0_2px_6px_rgba(29,112,184,0.25)] transition-all hover:-translate-y-0.5"
+                          className="px-4.5 py-2 rounded-full bg-[#1D70B8] hover:bg-[#155996] text-white font-bold text-xs flex items-center gap-1.5 shadow-[0_2px_6px_rgba(29,112,184,0.25)] transition-all hover:-translate-y-0.5 outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]"
                           title={`Buka ${detectMeetingPlatform(c.meetingUrl).label}`}
                         >
                           <Video className="w-3.5 h-3.5" />
@@ -443,13 +443,14 @@ export default function HomePage() {
                     <Link
                       key={c.id}
                       href={`/mata-kuliah/${c.id}`}
-                      className="group flex flex-col items-center text-center focus:outline-none"
+                      className="group flex flex-col items-center text-center select-none outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 [-webkit-tap-highlight-color:transparent]"
                     >
                       <div className="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-1 group-hover:scale-105 group-active:scale-95">
                         <img
                           src={iconSrc}
                           alt={c.name}
                           loading="lazy"
+                          draggable={false}
                           onError={(e) => {
                             e.currentTarget.src = '/logo.webp';
                           }}
@@ -535,7 +536,7 @@ export default function HomePage() {
                           style={{ left: `${dayObj.x}%`, top: `${dayObj.y}%` }}
                           aria-label={`Lihat jadwal hari ${dayObj.name}`}
                           aria-pressed={isSelected}
-                          className="absolute -translate-x-1/2 -translate-y-1/2 group flex flex-col items-center focus:outline-none"
+                          className="absolute -translate-x-1/2 -translate-y-1/2 group flex flex-col items-center outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]"
                         >
                           <div
                             className={`font-display w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-bold text-[11px] sm:text-xs transition-all duration-200 ${
@@ -616,7 +617,7 @@ export default function HomePage() {
                               key={d.name}
                               type="button"
                               onClick={() => setSelectedTimelineDay(d.name)}
-                              className={`hidden sm:inline-flex w-7 h-7 rounded-full text-[11px] font-bold items-center justify-center transition-colors ${
+                              className={`hidden sm:inline-flex w-7 h-7 rounded-full text-[11px] font-bold items-center justify-center transition-colors outline-none focus:outline-none ${
                                 active
                                   ? 'bg-[#0F2942] text-white'
                                   : 'text-slate-400 hover:bg-slate-100 hover:text-[#0F2942]'
@@ -648,7 +649,7 @@ export default function HomePage() {
                           <Link
                             key={c.id}
                             href={`/mata-kuliah/${c.id}`}
-                            className="py-4 first:pt-4 last:pb-2 group flex items-start justify-between gap-4 hover:bg-slate-50/80 -mx-2.5 px-2.5 rounded-2xl transition-colors"
+                            className="py-4 first:pt-4 last:pb-2 group flex items-start justify-between gap-4 hover:bg-slate-50/80 -mx-2.5 px-2.5 rounded-2xl transition-colors outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]"
                           >
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
@@ -708,7 +709,7 @@ export default function HomePage() {
                   key={ann.id}
                   type="button"
                   onClick={() => setSelectedAnnouncement(ann)}
-                  className="w-full text-left tile-3d-cream p-6 flex flex-col justify-between group"
+                  className="w-full text-left tile-3d-cream p-6 flex flex-col justify-between group outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]"
                 >
                   <div className="w-full">
                     <div className="flex items-center justify-between text-[11px] mb-2.5">
@@ -840,7 +841,7 @@ export default function HomePage() {
                 type="button"
                 onClick={() => setSelectedAnnouncement(null)}
                 aria-label="Tutup Detail Pengumuman"
-                className="bg-white hover:bg-slate-100 text-[#0F2942] w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+                className="bg-white hover:bg-slate-100 text-[#0F2942] w-9 h-9 rounded-full flex items-center justify-center shrink-0 outline-none focus:outline-none"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -855,7 +856,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setSelectedAnnouncement(null)}
-                className="px-5 py-2 rounded-full bg-[#1D70B8] hover:bg-[#155996] text-white text-xs font-bold"
+                className="px-5 py-2 rounded-full bg-[#1D70B8] hover:bg-[#155996] text-white text-xs font-bold outline-none focus:outline-none"
               >
                 Tutup
               </button>

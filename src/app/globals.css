@@ -358,3 +358,16 @@ h4, h5, h6 {
     transform: translate(-50%, -200px) scale(1.4);
   }
 }
+
+a:focus,
+a:focus-visible,
+button:focus,
+button:focus-visible {
+  outline: none !important;
+  box-shadow: none;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}

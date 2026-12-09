@@ -14,7 +14,7 @@ import {
   Menu,
   ShieldCheck,
   X,
-  Sparkles,
+  ClipboardCheck,
   Home,
   Bell,
   ChevronRight,
@@ -246,13 +246,13 @@ export default function Navbar() {
       ? 'bg-[#092B4E]/85 backdrop-blur-md border-b border-white/15 shadow-[0_8px_24px_rgba(7,26,48,0.18)]'
       : 'bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_9px_27px_rgba(15,41,66,0.045)]';
 
-  const portalButtonClass = `inline-flex items-center justify-center space-x-1.5 px-5 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 hover:-translate-y-0.5 ${
+  const portalButtonClass = `inline-flex items-center justify-center space-x-1.5 px-5 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 hover:-translate-y-0.5 outline-none focus:outline-none ${
     isHeroTheme
       ? 'bg-white text-[#1D70B8] hover:bg-sky-50 shadow-[0_4px_14px_rgba(0,0,0,0.12)]'
       : 'bg-[#1D70B8] text-white hover:bg-[#155996] shadow-[0_4px_14px_rgba(29,112,184,0.28)]'
   }`;
 
-  const iconActionClass = `w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+  const iconActionClass = `w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-colors outline-none focus:outline-none ${
     isHeroTheme
       ? 'border-white/25 text-white hover:bg-white/10'
       : 'border-slate-200 text-slate-600 hover:text-[#1D70B8] hover:border-[#1D70B8]/40 hover:bg-sky-50/50'
@@ -311,7 +311,7 @@ export default function Navbar() {
         ? auth.role === 'ADMIN'
           ? ShieldCheck
           : hasPjRole
-          ? Sparkles
+          ? ClipboardCheck
           : User
         : LogIn,
       onClick: () => {
@@ -340,7 +340,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => scrollToSection('beranda')}
-              className="flex items-center space-x-3 group flex-shrink-0 text-left whitespace-nowrap"
+              className="flex items-center space-x-3 group flex-shrink-0 text-left whitespace-nowrap outline-none focus:outline-none"
             >
               <img
                 src="/logo.webp"
@@ -376,7 +376,7 @@ export default function Navbar() {
                     key={item.id}
                     type="button"
                     onClick={() => scrollToSection(item.id)}
-                    className={`relative py-1.5 text-[13.5px] whitespace-nowrap transition-colors ${
+                    className={`relative py-1.5 text-[13.5px] whitespace-nowrap transition-colors outline-none focus:outline-none ${
                       isHeroTheme
                         ? isActive
                           ? 'text-white font-bold'
@@ -440,7 +440,7 @@ export default function Navbar() {
 
                   {auth.role !== 'ADMIN' && hasPjRole && (
                     <Link href="/pj" className={portalButtonClass}>
-                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                      <ClipboardCheck className="w-3.5 h-3.5 shrink-0" />
                       <span>Portal PJ</span>
                     </Link>
                   )}
@@ -484,7 +484,7 @@ export default function Navbar() {
                       onClick={handleLogout}
                       title="Keluar / Logout"
                       aria-label="Keluar dari akun"
-                      className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
+                      className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors shrink-0 outline-none focus:outline-none ${
                         isHeroTheme
                           ? 'border-white/25 text-white hover:bg-rose-500/25 hover:border-rose-300'
                           : 'border-slate-200 text-slate-600 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50'
@@ -509,7 +509,7 @@ export default function Navbar() {
                   type="button"
                   onClick={() => setShowSettingsModal(true)}
                   title="Atur Nama Panggilan"
-                  className={`md:hidden text-xs font-bold px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors ${
+                  className={`md:hidden text-xs font-bold px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors outline-none focus:outline-none ${
                     isHeroTheme
                       ? 'text-white hover:bg-white/10'
                       : 'text-[#1D70B8] hover:bg-sky-50'
@@ -562,7 +562,7 @@ export default function Navbar() {
                       key={item.key}
                       type="button"
                       onClick={item.onClick}
-                      className="flex flex-col items-center justify-end pb-2.5 focus:outline-none select-none"
+                      className="flex flex-col items-center justify-end pb-2.5 outline-none focus:outline-none select-none [-webkit-tap-highlight-color:transparent]"
                     >
                       <div
                         className={`mb-1 transition-all duration-200 ${
@@ -620,7 +620,7 @@ export default function Navbar() {
                     type="button"
                     onClick={() => setIsMobileMenuOpen(false)}
                     aria-label="Tutup Menu Navigasi"
-                    className="w-9 h-9 flex items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600"
+                    className="w-9 h-9 flex items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 outline-none focus:outline-none"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -666,7 +666,7 @@ export default function Navbar() {
                         key={item.id}
                         type="button"
                         onClick={() => scrollToSection(item.id)}
-                        className={`flex items-center justify-between px-4 py-2.5 rounded-2xl text-xs font-semibold transition-all text-left ${
+                        className={`flex items-center justify-between px-4 py-2.5 rounded-2xl text-xs font-semibold transition-all text-left outline-none focus:outline-none ${
                           isActive
                             ? 'bg-white text-[#1D70B8] font-bold shadow-[0_4px_12px_rgba(15,41,66,0.05)] border border-slate-200/80'
                             : 'text-slate-700 hover:bg-white'
@@ -688,14 +688,14 @@ export default function Navbar() {
                       href="/pj"
                       replace
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className={`flex items-center justify-between px-4 py-2.5 rounded-2xl text-xs font-semibold transition-all ${
+                      className={`flex items-center justify-between px-4 py-2.5 rounded-2xl text-xs font-semibold transition-all outline-none focus:outline-none ${
                         pathname === '/pj'
                           ? 'bg-white text-[#1D70B8] font-bold border border-slate-200'
                           : 'text-slate-700 hover:bg-white'
                       }`}
                     >
                       <div className="flex items-center space-x-3">
-                        <Sparkles className="w-4 h-4 text-[#1D70B8]" />
+                        <ClipboardCheck className="w-4 h-4 text-[#1D70B8]" />
                         <span>Portal PJ Presensi</span>
                       </div>
                       <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -707,7 +707,7 @@ export default function Navbar() {
                       href="/admin"
                       replace
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center justify-between px-4 py-2.5 rounded-2xl text-xs font-semibold text-[#0F2942] hover:bg-white"
+                      className="flex items-center justify-between px-4 py-2.5 rounded-2xl text-xs font-semibold text-[#0F2942] hover:bg-white outline-none focus:outline-none"
                     >
                       <div className="flex items-center space-x-3">
                         <ShieldCheck className="w-4 h-4 text-[#1D70B8]" />
@@ -724,7 +724,7 @@ export default function Navbar() {
                         setIsMobileMenuOpen(false);
                         setShowSettingsModal(true);
                       }}
-                      className="flex items-center justify-between w-full px-4 py-2.5 rounded-2xl text-xs font-semibold text-[#0F2942] hover:bg-white text-left transition-all"
+                      className="flex items-center justify-between w-full px-4 py-2.5 rounded-2xl text-xs font-semibold text-[#0F2942] hover:bg-white text-left transition-all outline-none focus:outline-none"
                     >
                       <div className="flex items-center space-x-3">
                         <Settings className="w-4 h-4 text-[#1D70B8]" />
@@ -747,7 +747,7 @@ export default function Navbar() {
                       handleLogout();
                       setIsMobileMenuOpen(false);
                     }}
-                    className="w-full flex items-center justify-center space-x-2 py-2.5 px-4 rounded-full bg-rose-50 hover:bg-rose-100 text-[#E11D48] text-xs font-bold transition-colors"
+                    className="w-full flex items-center justify-center space-x-2 py-2.5 px-4 rounded-full bg-rose-50 hover:bg-rose-100 text-[#E11D48] text-xs font-bold transition-colors outline-none focus:outline-none"
                   >
                     <LogOut className="w-4 h-4" />
                     <span>Keluar dari Akun</span>
@@ -757,7 +757,7 @@ export default function Navbar() {
                     href="/login"
                     replace
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center justify-center space-x-2 w-full py-3 rounded-full bg-[#1D70B8] hover:bg-[#155996] text-white text-xs font-bold transition-colors"
+                    className="flex items-center justify-center space-x-2 w-full py-3 rounded-full bg-[#1D70B8] hover:bg-[#155996] text-white text-xs font-bold transition-colors outline-none focus:outline-none"
                   >
                     <LogIn className="w-4 h-4" />
                     <span>Masuk Portal</span>
@@ -802,7 +802,7 @@ export default function Navbar() {
                     setSettingsNotice(null);
                   }}
                   aria-label="Tutup Pengaturan Akun"
-                  className="bg-white hover:bg-slate-100 text-[#0F2942] w-9 h-9 rounded-full flex items-center justify-center"
+                  className="bg-white hover:bg-slate-100 text-[#0F2942] w-9 h-9 rounded-full flex items-center justify-center outline-none focus:outline-none"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -835,7 +835,7 @@ export default function Navbar() {
                       setSettingsTab('NICKNAME');
                       setSettingsNotice(null);
                     }}
-                    className={`py-2 px-3 rounded-full text-xs font-bold flex items-center justify-center space-x-1.5 transition-all ${
+                    className={`py-2 px-3 rounded-full text-xs font-bold flex items-center justify-center space-x-1.5 transition-all outline-none focus:outline-none ${
                       settingsTab === 'NICKNAME'
                         ? 'bg-white text-[#1D70B8] shadow-xs'
                         : 'text-slate-600 hover:text-[#0F2942]'
@@ -851,7 +851,7 @@ export default function Navbar() {
                         setSettingsTab('PIN');
                         setSettingsNotice(null);
                       }}
-                      className={`py-2 px-3 rounded-full text-xs font-bold flex items-center justify-center space-x-1.5 transition-all ${
+                      className={`py-2 px-3 rounded-full text-xs font-bold flex items-center justify-center space-x-1.5 transition-all outline-none focus:outline-none ${
                         settingsTab === 'PIN'
                           ? 'bg-white text-[#1D70B8] shadow-xs'
                           : 'text-slate-600 hover:text-[#0F2942]'
@@ -892,7 +892,7 @@ export default function Navbar() {
                                 key={idx}
                                 type="button"
                                 onClick={() => setNicknameInput(word)}
-                                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all outline-none focus:outline-none ${
                                   isSelected
                                     ? 'bg-[#1D70B8] text-white'
                                     : 'bg-[#F4F7FA] text-slate-700 border border-slate-200 hover:border-[#1D70B8]'
@@ -916,7 +916,7 @@ export default function Navbar() {
                         value={nicknameInput}
                         onChange={(e) => setNicknameInput(e.target.value.replace(/\s+/g, ' '))}
                         placeholder="Contoh: Rizky"
-                        className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-300 focus:border-[#1D70B8] font-bold text-[#0F2942]"
+                        className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-300 focus:border-[#1D70B8] focus:outline-none font-bold text-[#0F2942]"
                       />
                       <p className="text-[10px] text-slate-400 mt-1">
                         Maksimal 15 karakter huruf/angka.
@@ -927,13 +927,13 @@ export default function Navbar() {
                       <button
                         type="button"
                         onClick={() => setShowSettingsModal(false)}
-                        className="px-4 py-2 rounded-full border border-slate-200 text-xs font-bold text-[#0F2942]"
+                        className="px-4 py-2 rounded-full border border-slate-200 text-xs font-bold text-[#0F2942] outline-none focus:outline-none"
                       >
                         Batal
                       </button>
                       <button
                         type="submit"
-                        className="px-5 py-2 rounded-full bg-[#1D70B8] hover:bg-[#155996] text-white text-xs font-bold"
+                        className="px-5 py-2 rounded-full bg-[#1D70B8] hover:bg-[#155996] text-white text-xs font-bold outline-none focus:outline-none"
                       >
                         Simpan Nama
                       </button>
@@ -957,7 +957,7 @@ export default function Navbar() {
                         onChange={(e) => setOldPinInput(e.target.value.replace(/\D/g, ''))}
                         placeholder="PIN 6 digit lama"
                         autoComplete="current-password"
-                        className="w-full px-3.5 py-2.5 text-xs font-mono rounded-2xl border border-slate-300 focus:border-[#1D70B8]"
+                        className="w-full px-3.5 py-2.5 text-xs font-mono rounded-2xl border border-slate-300 focus:border-[#1D70B8] focus:outline-none"
                       />
                     </div>
 
@@ -974,7 +974,7 @@ export default function Navbar() {
                         onChange={(e) => setNewPinInput(e.target.value.replace(/\D/g, ''))}
                         placeholder="6 angka baru (contoh: 123456)"
                         autoComplete="new-password"
-                        className="w-full px-3.5 py-2.5 text-xs font-mono rounded-2xl border border-slate-300 focus:border-[#1D70B8]"
+                        className="w-full px-3.5 py-2.5 text-xs font-mono rounded-2xl border border-slate-300 focus:border-[#1D70B8] focus:outline-none"
                       />
                     </div>
 
@@ -991,7 +991,7 @@ export default function Navbar() {
                         onChange={(e) => setConfirmPinInput(e.target.value.replace(/\D/g, ''))}
                         placeholder="Ketik ulang 6 angka baru"
                         autoComplete="new-password"
-                        className="w-full px-3.5 py-2.5 text-xs font-mono rounded-2xl border border-slate-300 focus:border-[#1D70B8]"
+                        className="w-full px-3.5 py-2.5 text-xs font-mono rounded-2xl border border-slate-300 focus:border-[#1D70B8] focus:outline-none"
                       />
                     </div>
 
@@ -999,13 +999,13 @@ export default function Navbar() {
                       <button
                         type="button"
                         onClick={() => setShowSettingsModal(false)}
-                        className="px-4 py-2 rounded-full border border-slate-200 text-xs font-bold text-[#0F2942]"
+                        className="px-4 py-2 rounded-full border border-slate-200 text-xs font-bold text-[#0F2942] outline-none focus:outline-none"
                       >
                         Batal
                       </button>
                       <button
                         type="submit"
-                        className="px-5 py-2 rounded-full bg-[#1D70B8] hover:bg-[#155996] text-white text-xs font-bold"
+                        className="px-5 py-2 rounded-full bg-[#1D70B8] hover:bg-[#155996] text-white text-xs font-bold outline-none focus:outline-none"
                       >
                         Simpan PIN
                       </button>
