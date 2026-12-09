@@ -159,7 +159,7 @@ function LoginFormContent() {
 
           <div className="flex items-center space-x-2">
             <img
-              src="/logo.png"
+              src="/logo.webp"
               alt="Logo Informatika A"
               className="w-5 h-5 object-contain"
             />

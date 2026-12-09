@@ -20,7 +20,7 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-slate-100">
           <div className="flex items-center space-x-3.5">
             <img
-              src="/logo.png"
+              src="/logo.webp"
               alt="Logo Informatika A"
               className="w-11 h-11 object-contain flex-shrink-0"
             />
@@ -59,37 +59,27 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bagian Tengah: 4 Kolom Informasi */}
+       {/* Bagian Tengah: 4 Kolom Informasi */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 py-9 text-xs">
           <div>
             <h3 className="font-sans font-bold text-[#0F2942] uppercase tracking-[0.08em] text-[11px] mb-3.5">
               Layanan Utama
             </h3>
-            <ul className="space-y-2.5 text-slate-600 font-medium">
+            <ul className="space-y-2.5 text-slate-600 font-medium select-none">
               <li>
-                <Link href="/#beranda" className="hover:text-[#1D70B8] transition-colors">
-                  Beranda Utama
-                </Link>
+                <span>Beranda Utama</span>
               </li>
               <li>
-                <Link href="/#jadwal" className="hover:text-[#1D70B8] transition-colors">
-                  Jadwal Kuliah Hari Ini
-                </Link>
+                <span>Jadwal Kuliah Hari Ini</span>
               </li>
               <li>
-                <Link href="/#matakuliah" className="hover:text-[#1D70B8] transition-colors">
-                  Mata Kuliah & Tugas
-                </Link>
+                <span>Mata Kuliah &amp; Tugas</span>
               </li>
               <li>
-                <Link href="/#jadwal-seminggu" className="hover:text-[#1D70B8] transition-colors">
-                  Jadwal Kuliah Seminggu
-                </Link>
+                <span>Jadwal Kuliah Seminggu</span>
               </li>
               <li>
-                <Link href="/#pengumuman" className="hover:text-[#1D70B8] transition-colors">
-                  Informasi Kelas
-                </Link>
+                <span>Informasi Kelas</span>
               </li>
             </ul>
           </div>
@@ -98,21 +88,15 @@ export default function Footer() {
             <h3 className="font-sans font-bold text-[#0F2942] uppercase tracking-[0.08em] text-[11px] mb-3.5">
               Portal Akses
             </h3>
-            <ul className="space-y-2.5 text-slate-600 font-medium">
+            <ul className="space-y-2.5 text-slate-600 font-medium select-none">
               <li>
-                <Link href="/pj" className="hover:text-[#1D70B8] transition-colors">
-                  Portal PJ Mata Kuliah
-                </Link>
+                <span>Portal PJ Mata Kuliah</span>
               </li>
               <li>
-                <Link href="/admin" className="hover:text-[#1D70B8] transition-colors">
-                  Portal Administrator
-                </Link>
+                <span>Portal Administrator</span>
               </li>
               <li>
-                <Link href="/login" className="hover:text-[#1D70B8] transition-colors">
-                  Masuk / Autentikasi
-                </Link>
+                <span>Masuk / Autentikasi</span>
               </li>
             </ul>
           </div>
