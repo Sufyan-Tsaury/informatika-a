@@ -22,7 +22,6 @@ import {
   MapPin,
   Unlock,
   ArrowLeft,
-  X,
 } from 'lucide-react';
 import { appStore } from '@/lib/store';
 import {
@@ -74,8 +73,7 @@ export default function PjDashboard() {
   const [pjManualOverride, setPjManualOverride] = useState(false);
   const [activeTab, setActiveTab] = useState<'ABSENSI' | 'ARSIP' | 'MATERI'>('ABSENSI');
 
-  // Inline Manual Session Form State & Modals
-  const [isCreatingSessionInline, setIsCreatingSessionInline] = useState(false);
+  // Modals
   const [showPrintModal, setShowPrintModal] = useState(false);
   const [showAddMaterialModal, setShowAddMaterialModal] = useState(false);
   const [showEnrollModal, setShowEnrollModal] = useState(false);
@@ -91,7 +89,7 @@ export default function PjDashboard() {
     return `${y}-${m}-${day}`;
   };
 
-  // New session manual form state
+  // Inline session form state
   const [newMeetingNum, setNewMeetingNum] = useState<number>(1);
   const [newDate, setNewDate] = useState<string>(getLocalDateString());
   const [newStartTime, setNewStartTime] = useState<string>('08:00');
@@ -192,9 +190,25 @@ export default function PjDashboard() {
     );
   }, [courses, auth, isAdmin]);
 
+  const activeCourseSessions = sessions
+    .filter((s) => s.courseId === activeCourse?.id)
+    .sort((a, b) => b.meetingNumber - a.meetingNumber);
+
+  // Sync default inline session form values when course or session count changes
   useEffect(() => {
-    setIsCreatingSessionInline(false);
-  }, [activeCourse?.id]);
+    if (!activeCourse) return;
+    const nextNum = activeCourseSessions.length + 1;
+    const timeParts = (activeCourse.time || '').replace('WIB', '').replace(/\./g, ':').split('-');
+    const defaultStart = timeParts[0]?.trim() || '08:00';
+    const defaultEnd = timeParts[1]?.trim() || '09:40';
+
+    setNewMeetingNum(nextNum);
+    setNewDate(getLocalDateString());
+    setNewStartTime(defaultStart);
+    setNewEndTime(defaultEnd);
+    setNewTopic('');
+    setNewCheckinCode(`${Math.floor(1000 + Math.random() * 9000)}`);
+  }, [activeCourse?.id, activeCourseSessions.length]);
 
   const isUserAssignedToActiveCourse =
     isAdmin ||
@@ -211,10 +225,6 @@ export default function PjDashboard() {
   const isCourseDayToday = activeCourse
     ? (activeCourse.day || '').toLowerCase().trim().includes(todayDayName.toLowerCase().trim())
     : false;
-
-  const activeCourseSessions = sessions
-    .filter((s) => s.courseId === activeCourse?.id)
-    .sort((a, b) => b.meetingNumber - a.meetingNumber);
 
   const todaySession = activeCourseSessions.find((s) => s.date === todayDateStr);
 
@@ -290,23 +300,6 @@ export default function PjDashboard() {
       confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 }, colors: ['#1D70B8', '#38BDF8', '#10B981'] });
     } catch {}
     setShowEnrollModal(false);
-  };
-
-  const handleOpenInlineNewSession = () => {
-    if (!activeCourse) return;
-    const nextNum = activeCourseSessions.length + 1;
-    const timeParts = (activeCourse.time || '').replace('WIB', '').replace(/\./g, ':').split('-');
-    const defaultStart = timeParts[0]?.trim() || '08:00';
-    const defaultEnd = timeParts[1]?.trim() || '09:40';
-
-    setNewMeetingNum(nextNum);
-    setNewDate(getLocalDateString());
-    setNewStartTime(defaultStart);
-    setNewEndTime(defaultEnd);
-    setNewTopic('');
-    setNewSelfCheckin(true);
-    setNewCheckinCode(`${Math.floor(1000 + Math.random() * 9000)}`);
-    setIsCreatingSessionInline(true);
   };
 
   const handleStartTodaySessionReturn = (): AttendanceSession | null => {
@@ -416,7 +409,6 @@ export default function PjDashboard() {
     });
 
     appStore.batchMarkAll(created.id, activeCourse.id, 'HADIR', 'PJ');
-    setIsCreatingSessionInline(false);
     setActiveSessionId(created.id);
     setActiveTab('ABSENSI');
     setNewTopic('');
@@ -443,28 +435,18 @@ export default function PjDashboard() {
     showToast('Materi perkuliahan berhasil diunggah.');
   };
 
-  const renderInlineNewSessionForm = () => {
-    if (!isCreatingSessionInline || !activeCourse) return null;
+  const renderInlineSessionSettings = () => {
+    if (!activeCourse) return null;
 
     return (
-      <div className="p-3 sm:p-4 rounded-xl bg-[#F4F7FA] border border-[#D0E4F7] space-y-2.5 animate-in fade-in duration-150">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
-          <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1D70B8] block">
-              Pengaturan Sesi Manual
-            </span>
-            <h4 className="text-xs font-extrabold text-[#0F2942]">
-              Buka Sesi Baru — {activeCourse.name}
-            </h4>
-          </div>
-          <button
-            type="button"
-            onClick={() => setIsCreatingSessionInline(false)}
-            className="p-1 rounded-lg text-slate-400 hover:text-[#0F2942] hover:bg-white transition-colors"
-            title="Tutup Form"
-          >
-            <X className="w-4 h-4" />
-          </button>
+      <div className="p-3 sm:p-3.5 rounded-xl bg-[#F4F7FA] border border-[#D0E4F7] space-y-2.5">
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#1D70B8]">
+            Pengaturan & Buat Sesi Pertemuan Baru
+          </span>
+          <span className="text-[10px] font-semibold text-slate-500">
+            {activeCourse.code}
+          </span>
         </div>
 
         <form onSubmit={handleCreateSession} className="space-y-2.5 text-xs">
@@ -516,21 +498,25 @@ export default function PjDashboard() {
             </div>
           </div>
 
-          <div>
-            <label className="block font-bold text-[#0F2942] mb-1 text-[11px]">
-              Materi / Topik Pembahasan
-            </label>
+          <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
-              placeholder={`Contoh: Perkuliahan Pertemuan ke-${newMeetingNum}`}
+              placeholder={`Topik / Materi Pertemuan ke-${newMeetingNum}...`}
               value={newTopic}
               onChange={(e) => setNewTopic(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-medium text-[#0F2942] focus:outline-none focus:border-[#1D70B8]"
+              className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-medium text-[#0F2942] focus:outline-none focus:border-[#1D70B8]"
               required
             />
+            <button
+              type="submit"
+              className="btn-sscasn-primary px-4 py-1.5 rounded-full font-bold text-[11px] sm:text-xs flex items-center justify-center space-x-1 shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Buka Sesi Baru</span>
+            </button>
           </div>
 
-          <div className="p-2.5 bg-white border border-[#D0E4F7] rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="p-2 bg-white border border-[#D0E4F7] rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <label className="flex items-center space-x-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -540,16 +526,16 @@ export default function PjDashboard() {
               />
               <div>
                 <span className="font-bold text-[#0F2942] block text-[11px]">
-                  Buka Presensi Mandiri Mahasiswa
+                  Presensi Mandiri Mahasiswa
                 </span>
                 <span className="text-[10px] text-slate-500">
-                  Bagikan kode token kepada mahasiswa yang hadir di kelas.
+                  Aktifkan kode token agar mahasiswa bisa mengisi kehadiran sendiri.
                 </span>
               </div>
             </label>
 
             {newSelfCheckin && (
-              <div className="flex items-center space-x-2 shrink-0">
+              <div className="flex items-center space-x-1.5 shrink-0">
                 <label className="text-[11px] font-bold text-slate-600 whitespace-nowrap">
                   Token:
                 </label>
@@ -563,23 +549,6 @@ export default function PjDashboard() {
                 />
               </div>
             )}
-          </div>
-
-          <div className="flex items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setIsCreatingSessionInline(false)}
-              className="btn-sscasn-secondary px-3 py-1.5 rounded-full font-bold text-xs"
-            >
-              Batal
-            </button>
-            <button
-              type="submit"
-              className="btn-sscasn-primary px-3.5 py-1.5 rounded-full font-bold text-xs flex items-center space-x-1"
-            >
-              <Check className="w-3.5 h-3.5" />
-              <span>Simpan & Buka Sesi</span>
-            </button>
           </div>
         </form>
       </div>
@@ -837,7 +806,7 @@ export default function PjDashboard() {
                     )
                   }
                   title="Download Rekapitulasi Presensi Semester"
-                  className="px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-full text-[11px] sm:text-xs font-bold transition-colors flex items-center space-x-1"
+                  className="btn-sscasn-secondary px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold flex items-center space-x-1"
                 >
                   <Download className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   <span>Rekap Excel</span>
@@ -858,7 +827,7 @@ export default function PjDashboard() {
                     className={`px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center space-x-1 border ${
                       adminSimulateOpen
                         ? 'bg-[#1D70B8] text-white border-[#1D70B8]'
-                        : 'bg-[#0B3B66] text-white border-[#0B3B66] hover:bg-[#0F2942]'
+                        : 'btn-sscasn-secondary'
                     }`}
                   >
                     <Unlock className="w-3 h-3" />
@@ -950,9 +919,9 @@ export default function PjDashboard() {
                                 setAdminSimulateOpen(true);
                                 showToast('Mode Uji Coba Admin diaktifkan!');
                               }}
-                              className="px-3.5 py-1.5 bg-[#0B3B66] hover:bg-[#0F2942] text-white text-xs font-bold rounded-full transition-all inline-flex items-center space-x-1.5"
+                              className="btn-sscasn-secondary px-3.5 py-1.5 text-xs font-bold rounded-full transition-all inline-flex items-center space-x-1.5"
                             >
-                              <Unlock className="w-3.5 h-3.5 text-sky-300" />
+                              <Unlock className="w-3.5 h-3.5 text-[#1D70B8]" />
                               <span>Simulasi Admin</span>
                             </button>
                           )}
@@ -989,60 +958,39 @@ export default function PjDashboard() {
                           )}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {currentSession && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => setShowPrintModal(true)}
-                                className="px-2.5 py-1 bg-[#0B3B66] hover:bg-[#0F2942] text-white text-[11px] font-bold rounded-full transition-all flex items-center space-x-1"
-                                title="Cetak Berita Acara & Absensi Resmi (PDF)"
-                              >
-                                <Printer className="w-3 h-3 text-sky-300 shrink-0" />
-                                <span>Cetak PDF</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  exportSingleSessionCsv(
-                                    activeCourse,
-                                    currentSession,
-                                    enrolledCourseStudents,
-                                    currentRecords
-                                  )
-                                }
-                                className="btn-sscasn-secondary px-2.5 py-1 text-[11px] font-bold rounded-full flex items-center space-x-1"
-                                title="Unduh Data CSV"
-                              >
-                                <Download className="w-3 h-3 text-emerald-600 shrink-0" />
-                                <span>CSV</span>
-                              </button>
-                            </>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (isCreatingSessionInline) {
-                                setIsCreatingSessionInline(false);
-                              } else {
-                                handleOpenInlineNewSession();
+                        {currentSession && (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setShowPrintModal(true)}
+                              className="btn-sscasn-secondary px-2.5 py-1 text-[11px] font-bold rounded-full flex items-center space-x-1"
+                              title="Cetak Berita Acara & Absensi Resmi (PDF)"
+                            >
+                              <Printer className="w-3 h-3 text-[#1D70B8] shrink-0" />
+                              <span>Cetak PDF</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                exportSingleSessionCsv(
+                                  activeCourse,
+                                  currentSession,
+                                  enrolledCourseStudents,
+                                  currentRecords
+                                )
                               }
-                            }}
-                            className={`px-2.5 py-1 text-[11px] font-bold rounded-full flex items-center space-x-1 transition-all ${
-                              isCreatingSessionInline
-                                ? 'bg-[#EBF5FF] text-[#1D70B8] border border-[#1D70B8]'
-                                : 'btn-sscasn-secondary'
-                            }`}
-                            title="Buka atau Jadwalkan Sesi Baru Manual"
-                          >
-                            <Plus className="w-3 h-3 text-[#1D70B8]" />
-                            <span>{isCreatingSessionInline ? 'Tutup' : 'Sesi Manual'}</span>
-                          </button>
-                        </div>
+                              className="btn-sscasn-secondary px-2.5 py-1 text-[11px] font-bold rounded-full flex items-center space-x-1"
+                              title="Unduh Data CSV"
+                            >
+                              <Download className="w-3 h-3 text-emerald-600 shrink-0" />
+                              <span>CSV</span>
+                            </button>
+                          </div>
+                        )}
                       </div>
 
-                      {/* FORM SESI MANUAL INLINE */}
-                      {renderInlineNewSessionForm()}
+                      {/* PENGATURAN SESI LANGSUNG INLINE */}
+                      {renderInlineSessionSettings()}
 
                       {/* Slim 5 Status Counters + Tandai Semua Hadir */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1306,33 +1254,17 @@ export default function PjDashboard() {
             {/* TAB 2: ARSIP PERTEMUAN SEBELUMNYA */}
             {activeTab === 'ARSIP' && (
               <div className="space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-xs sm:text-sm font-extrabold text-[#0F2942] uppercase tracking-wider">
-                      Riwayat Pertemuan ({activeCourseSessions.length})
-                    </h3>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                      Arsip presensi pertemuan mata kuliah {activeCourse.name}.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isCreatingSessionInline) {
-                        setIsCreatingSessionInline(false);
-                      } else {
-                        handleOpenInlineNewSession();
-                      }
-                    }}
-                    className="btn-sscasn-primary px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold flex items-center space-x-1 w-fit"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>{isCreatingSessionInline ? 'Tutup Form' : 'Tambah Pertemuan Manual'}</span>
-                  </button>
+                <div>
+                  <h3 className="text-xs sm:text-sm font-extrabold text-[#0F2942] uppercase tracking-wider">
+                    Riwayat Pertemuan ({activeCourseSessions.length})
+                  </h3>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Arsip presensi pertemuan mata kuliah {activeCourse.name}.
+                  </p>
                 </div>
 
-                {/* FORM SESI MANUAL INLINE DI TAB ARSIP */}
-                {renderInlineNewSessionForm()}
+                {/* PENGATURAN SESI LANGSUNG INLINE DI TAB ARSIP */}
+                {renderInlineSessionSettings()}
 
                 {activeCourseSessions.length === 0 ? (
                   <div className="sscasn-card p-8 border-dashed text-center space-y-2">
@@ -1600,9 +1532,9 @@ export default function PjDashboard() {
                 <button
                   type="button"
                   onClick={() => setShowEnrollModal(false)}
-                  className="bg-white/95 hover:bg-white text-[#0F2942] w-7 h-7 rounded-lg flex items-center justify-center"
+                  className="bg-white/95 hover:bg-white text-[#0F2942] px-2.5 py-1 rounded-lg text-xs font-bold"
                 >
-                  <X className="w-4 h-4" />
+                  Tutup
                 </button>
               </div>
 
