@@ -55,6 +55,7 @@ export default function CourseDetailPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [materials, setMaterials] = useState<CourseMaterial[]>([]);
   const [auth, setAuth] = useState<AuthSession | null>(null);
+  const [readMaterialIds, setReadMaterialIds] = useState<string[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
   const [isUploading, setIsUploading] = useState(false);
@@ -65,7 +66,9 @@ export default function CourseDetailPage() {
       setCourses(appStore.getCourses());
       setStudents(appStore.getStudents());
       setMaterials(appStore.getMaterials());
-      setAuth(appStore.getAuth());
+      const currentAuth = appStore.getAuth();
+      setAuth(currentAuth);
+      setReadMaterialIds(appStore.getReadMaterialIds(currentAuth?.nim || 'guest'));
       setIsLoaded(true);
     };
 
@@ -331,8 +334,35 @@ export default function CourseDetailPage() {
               )}
             </div>
           ) : (
-            <div className="divide-y divide-slate-100 mt-2">
-              {courseMaterials.map((mat) => (
+            <div className="space-y-3 mt-2">
+              {(() => {
+                const readSet = new Set(readMaterialIds);
+                const readCount = courseMaterials.filter((m) => readSet.has(m.id)).length;
+                const pct = Math.round((readCount / courseMaterials.length) * 100);
+                return (
+                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200/80 space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-[#0F2942]">
+                        Progress Literasi Materi
+                      </span>
+                      <span className="font-extrabold text-[#1D70B8]">
+                        {readCount} / {courseMaterials.length} Dipelajari ({pct}%)
+                      </span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                      <div
+                        className="h-full bg-[#1D70B8] rounded-full transition-all duration-300"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })()}
+
+              <div className="divide-y divide-slate-100">
+                {courseMaterials.map((mat) => {
+                  const isRead = readMaterialIds.includes(mat.id);
+                  return (
                 <div
                   key={mat.id}
                   className="py-4 first:pt-3 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
@@ -360,7 +390,24 @@ export default function CourseDetailPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+                  <div className="flex items-center gap-2 self-end sm:self-center shrink-0 flex-wrap justify-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nowRead = appStore.toggleMaterialRead(auth?.nim || 'guest', mat.id);
+                        setReadMaterialIds(appStore.getReadMaterialIds(auth?.nim || 'guest'));
+                        showToast(nowRead ? 'Materi ditandai sudah dipelajari.' : 'Status baca dibatalkan.');
+                      }}
+                      className={`px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                        isRead
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                          : 'bg-white border-slate-200 text-slate-600 hover:border-[#1D70B8] hover:text-[#1D70B8]'
+                      }`}
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>{isRead ? 'Sudah Dipelajari' : 'Tandai Dipelajari'}</span>
+                    </button>
+
                     {auth ? (
                       <a
                         href={mat.url}
@@ -395,7 +442,9 @@ export default function CourseDetailPage() {
                     )}
                   </div>
                 </div>
-              ))}
+                  );
+                })}
+              </div>
             </div>
           )}
         </section>

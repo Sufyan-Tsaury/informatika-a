@@ -35,9 +35,11 @@ import {
   AttendanceSession,
   AttendanceRecord,
   AttendanceStatus,
+  GroupSession,
 } from '@/lib/types';
 import { parsePdfRoster, parseCsvRoster } from '@/lib/pdfParser';
 import AttendanceSheetPrint from '@/components/attendance/AttendanceSheetPrint';
+import GroupGeneratorPanel from '@/components/groups/GroupGeneratorPanel';
 import { exportSingleSessionCsv } from '@/lib/exportUtils';
 
 const AVAILABLE_COURSE_ICONS = [
@@ -83,7 +85,7 @@ function getCourseIconSrc(courseName: string): string {
 export default function AdminDashboard() {
   const router = useRouter();
   const [auth, setAuth] = useState<AuthSession | null>(null);
-  const [activeTab, setActiveTab] = useState<'PJ' | 'REVISI_ABSENSI' | 'STUDENTS' | 'ANNOUNCEMENTS' | 'SETTINGS'>('PJ');
+  const [activeTab, setActiveTab] = useState<'PJ' | 'REVISI_ABSENSI' | 'STUDENTS' | 'KELOMPOK' | 'ANNOUNCEMENTS' | 'SETTINGS'>('PJ');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
 
   const [courses, setCourses] = useState<Course[]>([]);
@@ -92,6 +94,7 @@ export default function AdminDashboard() {
   const [adminPin, setAdminPin] = useState<string>('');
   const [sessions, setSessions] = useState<AttendanceSession[]>([]);
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
+  const [groupSessions, setGroupSessions] = useState<GroupSession[]>([]);
   const [activeSemester, setActiveSemester] = useState<number>(appStore.getActiveSemester());
   const [semesterNotice, setSemesterNotice] = useState<string | null>(null);
 
@@ -371,6 +374,7 @@ export default function AdminDashboard() {
       setAdminPin(appStore.getAdminPin());
       setSessions(appStore.getSessions());
       setRecords(appStore.getRecords());
+      setGroupSessions(appStore.getGroupSessions());
       setActiveSemester(appStore.getActiveSemester());
     };
 
@@ -637,6 +641,21 @@ export default function AdminDashboard() {
                   >
                     Whitelist Mahasiswa
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('KELOMPOK');
+                      setMobileSidebarOpen(false);
+                    }}
+                    className={`w-full text-left py-2 pl-3 border-l-2 text-xs transition-colors ${
+                      activeTab === 'KELOMPOK'
+                        ? 'border-[#1D70B8] text-[#1D70B8] font-extrabold'
+                        : 'border-transparent text-slate-600 hover:text-[#0F2942] hover:border-slate-300 font-semibold'
+                    }`}
+                  >
+                    Kelompok Belajar
+                  </button>
                 </nav>
               </div>
 
@@ -713,6 +732,7 @@ export default function AdminDashboard() {
                   {activeTab === 'PJ' && 'Mata Kuliah & PJ'}
                   {activeTab === 'REVISI_ABSENSI' && 'Intervensi Presensi'}
                   {activeTab === 'STUDENTS' && 'Whitelist Mahasiswa'}
+                  {activeTab === 'KELOMPOK' && 'Kelompok Belajar'}
                   {activeTab === 'ANNOUNCEMENTS' && 'Papan Pengumuman'}
                   {activeTab === 'SETTINGS' && 'Pengaturan & Backup'}
                 </span>
@@ -1794,6 +1814,28 @@ export default function AdminDashboard() {
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* TAB: KELOMPOK BELAJAR OTOMATIS */}
+            {activeTab === 'KELOMPOK' && (
+              <div className="space-y-4">
+                <div>
+                  <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F2942] tracking-tight">
+                    Manajemen Kelompok Belajar
+                  </h1>
+                  <p className="text-xs text-slate-500 mt-0.5 font-medium">
+                    Buat dan kelola pembagian kelompok otomatis dengan filter pemerataan kemampuan di semua mata kuliah.
+                  </p>
+                </div>
+                <GroupGeneratorPanel
+                  courses={courses}
+                  students={students}
+                  allowCourseSelect
+                  createdByNim="ADMIN"
+                  existingSessions={groupSessions}
+                  onChanged={() => setGroupSessions(appStore.getGroupSessions())}
+                />
               </div>
             )}
 

@@ -32,9 +32,11 @@ import {
   AuthSession,
   AttendanceStatus,
   CourseMaterial,
+  GroupSession,
 } from '@/lib/types';
 import { AttendanceBadge } from '@/components/common/Badge';
 import AttendanceSheetPrint from '@/components/attendance/AttendanceSheetPrint';
+import GroupGeneratorPanel from '@/components/groups/GroupGeneratorPanel';
 import { exportSingleSessionCsv, exportMatrixAttendanceCsv } from '@/lib/exportUtils';
 import confetti from 'canvas-confetti';
 
@@ -66,12 +68,16 @@ export default function PjDashboard() {
     if (typeof window !== 'undefined') return appStore.getMaterials();
     return [];
   });
+  const [groupSessions, setGroupSessions] = useState<GroupSession[]>(() => {
+    if (typeof window !== 'undefined') return appStore.getGroupSessions();
+    return [];
+  });
 
   const [activeCourseId, setActiveCourseId] = useState<string>('');
   const [activeSessionId, setActiveSessionId] = useState<string>('');
   const [adminSimulateOpen, setAdminSimulateOpen] = useState(false);
   const [pjManualOverride, setPjManualOverride] = useState(false);
-  const [activeTab, setActiveTab] = useState<'ABSENSI' | 'ARSIP' | 'MATERI'>('ABSENSI');
+  const [activeTab, setActiveTab] = useState<'ABSENSI' | 'ARSIP' | 'MATERI' | 'KELOMPOK'>('ABSENSI');
 
   // Modals
   const [showPrintModal, setShowPrintModal] = useState(false);
@@ -125,6 +131,7 @@ export default function PjDashboard() {
       setSessions(appStore.getSessions());
       setRecords(appStore.getRecords());
       setMaterials(appStore.getMaterials());
+      setGroupSessions(appStore.getGroupSessions());
 
       const cleanUserNim = String(currentAuth?.nim || '').trim();
       const myCourses = (allCourses || []).filter((c) =>
@@ -838,7 +845,7 @@ export default function PjDashboard() {
             </div>
 
             {/* COMPACT PILL TAB SWITCHER */}
-            <div className="bg-slate-200/75 p-1 rounded-xl border border-slate-200/80 grid grid-cols-3 gap-1 text-xs font-bold">
+            <div className="bg-slate-200/75 p-1 rounded-xl border border-slate-200/80 grid grid-cols-2 sm:grid-cols-4 gap-1 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setActiveTab('ABSENSI')}
@@ -877,6 +884,18 @@ export default function PjDashboard() {
               >
                 <FolderDown className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">Materi ({materials.filter((m) => m.courseId === activeCourse.id).length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('KELOMPOK')}
+                className={`py-1.5 px-2 rounded-lg transition-all flex items-center justify-center space-x-1.5 ${
+                  activeTab === 'KELOMPOK'
+                    ? 'bg-white text-[#1D70B8] shadow-2xs'
+                    : 'text-slate-600 hover:text-[#0F2942]'
+                }`}
+              >
+                <Users className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Kelompok ({groupSessions.filter((g) => g.courseId === activeCourse.id).length})</span>
               </button>
             </div>
 
@@ -1426,6 +1445,21 @@ export default function PjDashboard() {
                   </div>
                 )}
               </div>
+            )}
+
+            {/* TAB 4: PEMBAGI KELOMPOK OTOMATIS */}
+            {activeTab === 'KELOMPOK' && (
+              <GroupGeneratorPanel
+                courses={courses}
+                students={students}
+                defaultCourseId={activeCourse.id}
+                createdByNim={auth?.nim || 'PJ'}
+                existingSessions={groupSessions}
+                onChanged={() => {
+                  setGroupSessions(appStore.getGroupSessions());
+                  showToast('Data pembagian kelompok diperbarui.');
+                }}
+              />
             )}
           </div>
         )}

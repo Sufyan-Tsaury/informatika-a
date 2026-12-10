@@ -1,5 +1,15 @@
 export type Gender = 'L' | 'P';
 
+export type StudentSkill =
+  | 'FRONTEND'
+  | 'BACKEND'
+  | 'UI_UX'
+  | 'RISET_PENULISAN'
+  | 'PUBLIC_SPEAKING'
+  | 'UMUM';
+
+export type SkillLevel = 1 | 2 | 3;
+
 export interface Student {
   nim: string;
   name: string;
@@ -9,7 +19,29 @@ export interface Student {
   phone?: string;
   email?: string;
   status: 'AKTIF' | 'CUTI' | 'NONAKTIF';
+  primarySkill?: StudentSkill;
+  skillLevel?: SkillLevel;
   createdAt: string;
+}
+
+export type GroupingStrategy = 'BALANCED' | 'RANDOM';
+
+export interface StudyGroup {
+  id: string;
+  name: string;
+  memberNims: string[];
+}
+
+export interface GroupSession {
+  id: string;
+  courseId: string;
+  title: string;
+  strategy: GroupingStrategy;
+  groupCount: number;
+  groups: StudyGroup[];
+  createdByNim: string;
+  createdAt: string;
+  isPublished: boolean;
 }
 
 export interface Course {

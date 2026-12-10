@@ -8,6 +8,7 @@ import {
   AuthSession,
   AttendanceStatus,
   LibraryItem,
+  GroupSession,
 } from './types';
 import {
   INITIAL_STUDENTS,
@@ -17,6 +18,7 @@ import {
   INITIAL_SESSIONS,
   INITIAL_RECORDS,
   INITIAL_LIBRARY_ITEMS,
+  INITIAL_GROUP_SESSIONS,
 } from './initialData';
 import { supabase, isSupabaseConfigured } from './supabase';
 
@@ -33,6 +35,8 @@ interface AppState {
   adminPin: string;
   activeSemester?: number;
   libraryItems: LibraryItem[];
+  groupSessions: GroupSession[];
+  materialProgress: Record<string, string[]>;
   classDriveUrl?: string;
 }
 
@@ -129,6 +133,8 @@ function getInitialState(): AppState {
     adminPin: 'piantsa16',
     activeSemester: 3,
     libraryItems: INITIAL_LIBRARY_ITEMS,
+    groupSessions: INITIAL_GROUP_SESSIONS,
+    materialProgress: {},
     classDriveUrl: 'https://drive.google.com/drive/folders/1Ps47X2kULhZtao3iyxKSqpHVGRn7fTT2',
   };
 }
@@ -215,6 +221,8 @@ class Store {
           announcements: Array.isArray(parsed.announcements) ? parsed.announcements : INITIAL_ANNOUNCEMENTS,
           adminPin: parsed.adminPin || 'piantsa16',
           libraryItems: Array.isArray(parsed.libraryItems) && parsed.libraryItems.length > 0 ? parsed.libraryItems : INITIAL_LIBRARY_ITEMS,
+          groupSessions: Array.isArray(parsed.groupSessions) && parsed.groupSessions.length > 0 ? parsed.groupSessions : INITIAL_GROUP_SESSIONS,
+          materialProgress: parsed.materialProgress && typeof parsed.materialProgress === 'object' ? parsed.materialProgress : {},
           classDriveUrl:
             parsed.classDriveUrl && !parsed.classDriveUrl.includes('1w7R9K63YJpP_CLASS')
               ? parsed.classDriveUrl
@@ -270,16 +278,23 @@ class Store {
         console.error('[Supabase] Gagal membaca tabel students:', errStudents.message, errStudents);
       } else if (remoteStudents) {
         if (remoteStudents.length > 0) {
-          this.state.students = sortStudentsByNim(remoteStudents.map((s: any) => ({
-            nim: String(s.nim || '').trim(),
-            name: s.name,
-            gender: s.gender || 'L',
-            pin: s.pin || undefined,
-            isPinSet: Boolean(s.is_pin_set),
-            phone: s.phone || undefined,
-            status: s.status || 'AKTIF',
-            createdAt: s.created_at || '2025-09-01',
-          })));
+          this.state.students = sortStudentsByNim(remoteStudents.map((s: any) => {
+            const nimStr = String(s.nim || '').trim();
+            const existing = this.state.students.find((x) => x.nim.trim() === nimStr);
+            const initMatch = INITIAL_STUDENTS.find((x) => x.nim.trim() === nimStr);
+            return {
+              nim: nimStr,
+              name: s.name,
+              gender: s.gender || 'L',
+              pin: s.pin || undefined,
+              isPinSet: Boolean(s.is_pin_set),
+              phone: s.phone || undefined,
+              status: s.status || 'AKTIF',
+              primarySkill: s.primary_skill || existing?.primarySkill || initMatch?.primarySkill || 'UMUM',
+              skillLevel: s.skill_level || existing?.skillLevel || initMatch?.skillLevel || 2,
+              createdAt: s.created_at || '2025-09-01',
+            };
+          }));
         } else if (this.state.students.length > 0) {
           const seedRows = this.state.students.map((s) => ({
             nim: s.nim.trim(),
@@ -526,6 +541,26 @@ class Store {
         // Fallback: table might not exist in Supabase yet, keep local libraryItems
       }
 
+      // 8. Fetch Group Sessions (Optional: fallback ke localStorage jika tabel belum dibuat)
+      try {
+        const { data: remoteGroups, error: errGroups } = await supabase.from('group_sessions').select('*');
+        if (!errGroups && remoteGroups && remoteGroups.length > 0) {
+          this.state.groupSessions = remoteGroups.map((g: any) => ({
+            id: g.id,
+            courseId: g.course_id,
+            title: g.title,
+            strategy: g.strategy || 'BALANCED',
+            groupCount: Number(g.group_count || 4),
+            groups: Array.isArray(g.groups) ? g.groups : [],
+            createdByNim: g.created_by_nim || '',
+            createdAt: g.created_at || new Date().toISOString(),
+            isPublished: g.is_published !== false,
+          }));
+        }
+      } catch {
+        // Fallback: keep local groupSessions
+      }
+
       this.save();
     } catch (err) {
       console.warn('Supabase background sync notice:', err);
@@ -664,6 +699,8 @@ class Store {
           is_pin_set: this.state.students[idx].isPinSet,
           pin: this.state.students[idx].pin,
           status: this.state.students[idx].status,
+          primary_skill: this.state.students[idx].primarySkill || 'UMUM',
+          skill_level: this.state.students[idx].skillLevel || 2,
         }).eq('nim', nim.trim()).then();
       }
     }
@@ -1358,6 +1395,99 @@ class Store {
         console.error('Failed to sync admin pin to Supabase:', e);
       }
     }
+  }
+
+  // --- Study Groups & Skill-Balanced Grouping ---
+  public getGroupSessions(courseId?: string): GroupSession[] {
+    const list = this.state.groupSessions || [];
+    const filtered = courseId ? list.filter((g) => g.courseId === courseId) : list;
+    return [...filtered].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  public saveGroupSession(
+    sessionData: Omit<GroupSession, 'id' | 'createdAt'> & { id?: string }
+  ): GroupSession {
+    const existingIdx = sessionData.id
+      ? (this.state.groupSessions || []).findIndex((g) => g.id === sessionData.id)
+      : -1;
+
+    const newSession: GroupSession = {
+      id: sessionData.id || `grp-sess-${Date.now()}`,
+      courseId: sessionData.courseId,
+      title: sessionData.title,
+      strategy: sessionData.strategy,
+      groupCount: sessionData.groupCount,
+      groups: sessionData.groups,
+      createdByNim: sessionData.createdByNim,
+      isPublished: sessionData.isPublished,
+      createdAt:
+        existingIdx >= 0
+          ? this.state.groupSessions[existingIdx].createdAt
+          : new Date().toISOString(),
+    };
+
+    const current = [...(this.state.groupSessions || [])];
+    if (existingIdx >= 0) {
+      current[existingIdx] = newSession;
+    } else {
+      current.unshift(newSession);
+    }
+    this.state.groupSessions = current;
+    this.save();
+
+    if (isSupabaseConfigured()) {
+      supabase
+        .from('group_sessions')
+        .upsert({
+          id: newSession.id,
+          course_id: newSession.courseId,
+          title: newSession.title,
+          strategy: newSession.strategy,
+          group_count: newSession.groupCount,
+          groups: newSession.groups,
+          created_by_nim: newSession.createdByNim,
+          is_published: newSession.isPublished,
+          created_at: newSession.createdAt,
+        })
+        .then();
+    }
+
+    return newSession;
+  }
+
+  public deleteGroupSession(id: string) {
+    this.state.groupSessions = (this.state.groupSessions || []).filter((g) => g.id !== id);
+    this.save();
+
+    if (isSupabaseConfigured()) {
+      supabase.from('group_sessions').delete().eq('id', id).then();
+    }
+  }
+
+  // --- Material Literacy Progress ---
+  public getReadMaterialIds(studentNim: string): string[] {
+    if (!studentNim) return [];
+    const map = this.state.materialProgress || {};
+    return map[studentNim.trim()] || [];
+  }
+
+  public toggleMaterialRead(studentNim: string, materialId: string): boolean {
+    const nim = studentNim.trim();
+    if (!nim) return false;
+    const map = { ...(this.state.materialProgress || {}) };
+    const current = new Set(map[nim] || []);
+    let isNowRead = false;
+    if (current.has(materialId)) {
+      current.delete(materialId);
+      isNowRead = false;
+    } else {
+      current.add(materialId);
+      isNowRead = true;
+    }
+    map[nim] = Array.from(current);
+    this.state.materialProgress = map;
+    this.save();
+    return isNowRead;
   }
 
   // --- Reset & Backup ---

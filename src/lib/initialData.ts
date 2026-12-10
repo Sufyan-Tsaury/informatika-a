@@ -1,26 +1,26 @@
-import { Student, Course, Announcement, CourseMaterial, AttendanceSession, AttendanceRecord, LibraryItem } from './types';
+import { Student, Course, Announcement, CourseMaterial, AttendanceSession, AttendanceRecord, LibraryItem, GroupSession } from './types';
 
 export const INITIAL_STUDENTS: Student[] = [
-  { nim: '2510110001', name: 'Sufyan Tsaury', gender: 'L', isPinSet: true, pin: '123456', status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110002', name: 'Aulia Putri Maharani', gender: 'P', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110003', name: 'Rizky Pratama Wijaya', gender: 'L', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110004', name: 'Nabila Azzahra', gender: 'P', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110005', name: 'Dimas Aditya Saputra', gender: 'L', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110006', name: 'Fajar Ramadhan', gender: 'L', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110007', name: 'Siti Nurhaliza', gender: 'P', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110008', name: 'Bagas Kurniawan', gender: 'L', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110009', name: 'Intan Permata Sari', gender: 'P', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110010', name: 'Muhammad Farhan', gender: 'L', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110011', name: 'Dewi Anggraini', gender: 'P', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110012', name: 'Ilham Maulana', gender: 'L', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110013', name: 'Putri Wulandari', gender: 'P', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110014', name: 'Reza Pahlevi', gender: 'L', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110015', name: 'Anisa Rahmawati', gender: 'P', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110016', name: 'Yoga Pratama', gender: 'L', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110017', name: 'Nadia Kusuma', gender: 'P', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110018', name: 'Hendra Wijaya', gender: 'L', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110019', name: 'Zahra Alifia', gender: 'P', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
-  { nim: '2510110020', name: 'Arif Hidayat', gender: 'L', isPinSet: false, status: 'AKTIF', createdAt: '2026-09-01' },
+  { nim: '2510110001', name: 'Sufyan Tsaury', gender: 'L', isPinSet: true, pin: '123456', status: 'AKTIF', primarySkill: 'BACKEND', skillLevel: 3, createdAt: '2026-09-01' },
+  { nim: '2510110002', name: 'Aulia Putri Maharani', gender: 'P', isPinSet: true, pin: '123456', status: 'AKTIF', primarySkill: 'UI_UX', skillLevel: 3, createdAt: '2026-09-01' },
+  { nim: '2510110003', name: 'Rizky Pratama Wijaya', gender: 'L', isPinSet: true, pin: '123456', status: 'AKTIF', primarySkill: 'FRONTEND', skillLevel: 3, createdAt: '2026-09-01' },
+  { nim: '2510110004', name: 'Nabila Azzahra', gender: 'P', isPinSet: false, status: 'AKTIF', primarySkill: 'RISET_PENULISAN', skillLevel: 3, createdAt: '2026-09-01' },
+  { nim: '2510110005', name: 'Dimas Aditya Saputra', gender: 'L', isPinSet: false, status: 'AKTIF', primarySkill: 'PUBLIC_SPEAKING', skillLevel: 2, createdAt: '2026-09-01' },
+  { nim: '2510110006', name: 'Fajar Ramadhan', gender: 'L', isPinSet: false, status: 'AKTIF', primarySkill: 'FRONTEND', skillLevel: 2, createdAt: '2026-09-01' },
+  { nim: '2510110007', name: 'Siti Nurhaliza', gender: 'P', isPinSet: false, status: 'AKTIF', primarySkill: 'RISET_PENULISAN', skillLevel: 2, createdAt: '2026-09-01' },
+  { nim: '2510110008', name: 'Bagas Kurniawan', gender: 'L', isPinSet: false, status: 'AKTIF', primarySkill: 'BACKEND', skillLevel: 2, createdAt: '2026-09-01' },
+  { nim: '2510110009', name: 'Intan Permata Sari', gender: 'P', isPinSet: false, status: 'AKTIF', primarySkill: 'UI_UX', skillLevel: 2, createdAt: '2026-09-01' },
+  { nim: '2510110010', name: 'Muhammad Farhan', gender: 'L', isPinSet: false, status: 'AKTIF', primarySkill: 'FRONTEND', skillLevel: 2, createdAt: '2026-09-01' },
+  { nim: '2510110011', name: 'Dewi Anggraini', gender: 'P', isPinSet: false, status: 'AKTIF', primarySkill: 'PUBLIC_SPEAKING', skillLevel: 3, createdAt: '2026-09-01' },
+  { nim: '2510110012', name: 'Ilham Maulana', gender: 'L', isPinSet: false, status: 'AKTIF', primarySkill: 'BACKEND', skillLevel: 3, createdAt: '2026-09-01' },
+  { nim: '2510110013', name: 'Putri Wulandari', gender: 'P', isPinSet: false, status: 'AKTIF', primarySkill: 'UI_UX', skillLevel: 2, createdAt: '2026-09-01' },
+  { nim: '2510110014', name: 'Reza Pahlevi', gender: 'L', isPinSet: false, status: 'AKTIF', primarySkill: 'FRONTEND', skillLevel: 1, createdAt: '2026-09-01' },
+  { nim: '2510110015', name: 'Anisa Rahmawati', gender: 'P', isPinSet: false, status: 'AKTIF', primarySkill: 'RISET_PENULISAN', skillLevel: 2, createdAt: '2026-09-01' },
+  { nim: '2510110016', name: 'Yoga Pratama', gender: 'L', isPinSet: false, status: 'AKTIF', primarySkill: 'BACKEND', skillLevel: 1, createdAt: '2026-09-01' },
+  { nim: '2510110017', name: 'Nadia Kusuma', gender: 'P', isPinSet: false, status: 'AKTIF', primarySkill: 'PUBLIC_SPEAKING', skillLevel: 2, createdAt: '2026-09-01' },
+  { nim: '2510110018', name: 'Hendra Wijaya', gender: 'L', isPinSet: false, status: 'AKTIF', primarySkill: 'RISET_PENULISAN', skillLevel: 1, createdAt: '2026-09-01' },
+  { nim: '2510110019', name: 'Zahra Alifia', gender: 'P', isPinSet: false, status: 'AKTIF', primarySkill: 'UI_UX', skillLevel: 1, createdAt: '2026-09-01' },
+  { nim: '2510110020', name: 'Arif Hidayat', gender: 'L', isPinSet: false, status: 'AKTIF', primarySkill: 'PUBLIC_SPEAKING', skillLevel: 1, createdAt: '2026-09-01' },
 ];
 
 export const INITIAL_COURSES: Course[] = [
@@ -361,5 +361,24 @@ export const INITIAL_LIBRARY_ITEMS: LibraryItem[] = [
     uploadedByNim: '2510110004',
     uploadedByName: 'Nabila Azzahra',
     uploadedAt: '2026-09-06',
+  },
+];
+
+export const INITIAL_GROUP_SESSIONS: GroupSession[] = [
+  {
+    id: 'grp-sess-web-1',
+    courseId: 'pemrograman-web',
+    title: 'Proyek Akhir: Aplikasi Web Literasi & Kolaborasi',
+    strategy: 'BALANCED',
+    groupCount: 4,
+    createdByNim: '2510110001',
+    createdAt: '2026-12-08T08:00:00.000Z',
+    isPublished: true,
+    groups: [
+      { id: 'grp-1', name: 'Kelompok 1', memberNims: ['2510110003', '2510110001', '2510110002', '2510110004', '2510110005'] },
+      { id: 'grp-2', name: 'Kelompok 2', memberNims: ['2510110006', '2510110012', '2510110009', '2510110007', '2510110011'] },
+      { id: 'grp-3', name: 'Kelompok 3', memberNims: ['2510110010', '2510110008', '2510110013', '2510110015', '2510110017'] },
+      { id: 'grp-4', name: 'Kelompok 4', memberNims: ['2510110014', '2510110016', '2510110019', '2510110018', '2510110020'] },
+    ],
   },
 ];

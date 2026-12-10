@@ -17,10 +17,21 @@ import {
   User,
   IdCard,
   Award,
+  Users,
 } from 'lucide-react';
 import { appStore } from '@/lib/store';
-import { Course, AttendanceSession, AttendanceRecord, Student, AuthSession } from '@/lib/types';
+import {
+  Course,
+  AttendanceSession,
+  AttendanceRecord,
+  Student,
+  AuthSession,
+  GroupSession,
+  StudentSkill,
+  SkillLevel,
+} from '@/lib/types';
 import { AttendanceBadge } from '@/components/common/Badge';
+import { getSkillMeta, SKILL_LEVEL_LABELS, SKILL_OPTIONS } from '@/lib/groupingUtils';
 import confetti from 'canvas-confetti';
 
 export default function MahasiswaDashboard() {
@@ -30,9 +41,12 @@ export default function MahasiswaDashboard() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [sessions, setSessions] = useState<AttendanceSession[]>([]);
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
+  const [groupSessions, setGroupSessions] = useState<GroupSession[]>([]);
+  const [allStudents, setAllStudents] = useState<Student[]>([]);
+  const [skillSavedMsg, setSkillSavedMsg] = useState<string | null>(null);
 
-  // Pill Tab Switcher ala SSCASN ('PRESENSI' | 'BIODATA')
-  const [activeTab, setActiveTab] = useState<'PRESENSI' | 'BIODATA'>('PRESENSI');
+  // Pill Tab Switcher ala SSCASN ('PRESENSI' | 'KELOMPOK' | 'BIODATA')
+  const [activeTab, setActiveTab] = useState<'PRESENSI' | 'KELOMPOK' | 'BIODATA'>('PRESENSI');
 
   // Self check-in state
   const [activeCheckinCode, setActiveCheckinCode] = useState('');
@@ -64,6 +78,8 @@ export default function MahasiswaDashboard() {
       setCourses(appStore.getCourses());
       setSessions(appStore.getSessions());
       setRecords(appStore.getRecords());
+      setGroupSessions(appStore.getGroupSessions());
+      setAllStudents(appStore.getStudents());
     };
 
     init();
@@ -220,31 +236,43 @@ export default function MahasiswaDashboard() {
         </div>
       </div>
 
-      {/* PILL TAB SWITCHER ALA SSCASN (Biodata Diri vs Riwayat Presensi) */}
-      <div className="bg-slate-200/75 p-1.5 rounded-2xl border border-slate-200/80 grid grid-cols-2 gap-1.5">
+      {/* PILL TAB SWITCHER ALA SSCASN (Riwayat Presensi, Kelompok Belajar, Biodata) */}
+      <div className="bg-slate-200/75 p-1.5 rounded-2xl border border-slate-200/80 grid grid-cols-3 gap-1.5">
         <button
           type="button"
           onClick={() => setActiveTab('PRESENSI')}
-          className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 transition-all ${
+          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 transition-all ${
             activeTab === 'PRESENSI'
               ? 'bg-white text-[#1D70B8] shadow-xs'
               : 'text-slate-600 hover:text-[#0F2942]'
           }`}
         >
-          <GraduationCap className="w-4 h-4" />
-          <span>Riwayat Presensi & Mata Kuliah</span>
+          <GraduationCap className="w-4 h-4 shrink-0" />
+          <span className="truncate">Presensi & Matkul</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('KELOMPOK')}
+          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 transition-all ${
+            activeTab === 'KELOMPOK'
+              ? 'bg-white text-[#1D70B8] shadow-xs'
+              : 'text-slate-600 hover:text-[#0F2942]'
+          }`}
+        >
+          <Users className="w-4 h-4 shrink-0" />
+          <span className="truncate">Kelompok Saya</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('BIODATA')}
-          className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 transition-all ${
+          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 transition-all ${
             activeTab === 'BIODATA'
               ? 'bg-white text-[#1D70B8] shadow-xs'
               : 'text-slate-600 hover:text-[#0F2942]'
           }`}
         >
-          <User className="w-4 h-4" />
-          <span>Biodata & Statistik Diri</span>
+          <User className="w-4 h-4 shrink-0" />
+          <span className="truncate">Biodata & Skill</span>
         </button>
       </div>
 
@@ -383,8 +411,21 @@ export default function MahasiswaDashboard() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="sscasn-card p-4 sm:p-5">
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Tingkat Kehadiran</p>
-              <p className="text-2xl font-extrabold text-[#1D70B8] mt-1">{overallPercentage}%</p>
-              <p className="text-[11px] text-slate-500 mt-0.5">Dari total sesi perkuliahan</p>
+              <div className="flex items-center justify-between gap-2 mt-1">
+                <p className="text-2xl font-extrabold text-[#1D70B8]">{overallPercentage}%</p>
+                <span
+                  className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${
+                    Number(overallPercentage) >= 80
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : Number(overallPercentage) >= 75
+                      ? 'bg-amber-50 text-amber-700 border-amber-200'
+                      : 'bg-rose-50 text-rose-700 border-rose-200'
+                  }`}
+                >
+                  {Number(overallPercentage) >= 80 ? 'Aman UAS' : Number(overallPercentage) >= 75 ? 'Waspada' : 'Kritis (<75%)'}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">Batas minimal hadir 75%</p>
             </div>
             <div className="sscasn-card p-4 sm:p-5">
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Hadir</p>
@@ -448,6 +489,189 @@ export default function MahasiswaDashboard() {
               </div>
             </div>
           </div>
+
+          {/* Profil Kemampuan untuk Pembagian Kelompok Otomatis */}
+          {student && (
+            <div className="sscasn-card p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div className="flex items-center space-x-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#EBF5FF] text-[#1D70B8] flex items-center justify-center">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-extrabold text-[#0F2942]">
+                      Profil Kemampuan Kolaboratif
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      Digunakan oleh sistem pembagi kelompok agar keahlian yang sama tidak menumpuk dalam satu kelompok.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <label className="block font-bold text-slate-600 mb-1.5">
+                    Bidang Kemampuan Utama
+                  </label>
+                  <select
+                    value={student.primarySkill || 'UMUM'}
+                    onChange={(e) => {
+                      appStore.updateStudent(student.nim, {
+                        primarySkill: e.target.value as StudentSkill,
+                      });
+                      setSkillSavedMsg('Kemampuan utama berhasil diperbarui.');
+                      setTimeout(() => setSkillSavedMsg(null), 2500);
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-[#0F2942] font-bold focus:outline-none focus:ring-2 focus:ring-[#1D70B8]/25"
+                  >
+                    {SKILL_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-600 mb-1.5">
+                    Tingkat Penguasaan
+                  </label>
+                  <select
+                    value={student.skillLevel || 2}
+                    onChange={(e) => {
+                      appStore.updateStudent(student.nim, {
+                        skillLevel: Number(e.target.value) as SkillLevel,
+                      });
+                      setSkillSavedMsg('Tingkat kemampuan berhasil diperbarui.');
+                      setTimeout(() => setSkillSavedMsg(null), 2500);
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-[#0F2942] font-bold focus:outline-none focus:ring-2 focus:ring-[#1D70B8]/25"
+                  >
+                    <option value={1}>Level 1 — {SKILL_LEVEL_LABELS[1]}</option>
+                    <option value={2}>Level 2 — {SKILL_LEVEL_LABELS[2]}</option>
+                    <option value={3}>Level 3 — {SKILL_LEVEL_LABELS[3]}</option>
+                  </select>
+                </div>
+              </div>
+
+              {skillSavedMsg && (
+                <p className="text-xs font-bold text-emerald-600 flex items-center space-x-1.5">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>{skillSavedMsg}</span>
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      ) : activeTab === 'KELOMPOK' ? (
+        /* TAB: KELOMPOK BELAJAR SAYA */
+        <div className="space-y-4 animate-fade-in">
+          <div className="sscasn-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start space-x-3">
+              <div className="w-10 h-10 rounded-xl bg-[#EBF5FF] text-[#1D70B8] border border-[#D0E4F7] flex items-center justify-center shrink-0">
+                <Users className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-base sm:text-lg font-extrabold text-[#0F2942]">
+                  Kelompok Belajar & Proyek Kelas
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Kelompok dibentuk secara otomatis oleh PJ Matkul dengan filter sebaran kemampuan agar setiap tim saling melengkapi.
+                </p>
+              </div>
+            </div>
+            {student && (
+              <span
+                className={`text-xs font-bold px-3 py-1.5 rounded-full border self-start sm:self-center ${
+                  getSkillMeta(student.primarySkill).badgeClass
+                }`}
+              >
+                Skill Anda: {getSkillMeta(student.primarySkill).shortLabel}
+              </span>
+            )}
+          </div>
+
+          {(() => {
+            const publishedSessions = groupSessions.filter((gs) => gs.isPublished);
+            const mySessions = studentNim
+              ? publishedSessions.filter((gs) =>
+                  gs.groups.some((g) => g.memberNims.some((n) => n.trim() === studentNim))
+                )
+              : publishedSessions;
+
+            if (mySessions.length === 0) {
+              return (
+                <div className="sscasn-card p-8 text-center space-y-2">
+                  <Users className="w-8 h-8 text-slate-300 mx-auto" />
+                  <p className="text-sm font-bold text-[#0F2942]">Belum Ada Kelompok Dipublikasikan</p>
+                  <p className="text-xs text-slate-500">
+                    Jika PJ Matkul sudah membuat dan mempublikasikan pembagian kelompok, daftar anggota tim Anda akan muncul di sini.
+                  </p>
+                </div>
+              );
+            }
+
+            return mySessions.map((session) => {
+              const course = courses.find((c) => c.id === session.courseId);
+              const myGroup = studentNim
+                ? session.groups.find((g) => g.memberNims.some((n) => n.trim() === studentNim))
+                : session.groups[0];
+
+              return (
+                <div key={session.id} className="sscasn-card p-5 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                      <div className="flex items-center flex-wrap gap-2">
+                        <h3 className="text-sm font-extrabold text-[#0F2942]">{session.title}</h3>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EBF5FF] text-[#1D70B8]">
+                          {session.strategy === 'BALANCED' ? 'Skill-Balanced' : 'Acak'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        Mata Kuliah: <span className="font-bold text-[#0F2942]">{course?.name || session.courseId}</span>
+                      </p>
+                    </div>
+                    {myGroup && (
+                      <span className="text-xs font-extrabold px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-center">
+                        Anda di {myGroup.name}
+                      </span>
+                    )}
+                  </div>
+
+                  {myGroup && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                      {myGroup.memberNims.map((nim) => {
+                        const member = allStudents.find((s) => s.nim.trim() === nim.trim());
+                        const meta = getSkillMeta(member?.primarySkill);
+                        const isMe = nim.trim() === studentNim;
+                        return (
+                          <div
+                            key={nim}
+                            className={`p-3 rounded-xl border text-xs flex items-center justify-between gap-2 ${
+                              isMe
+                                ? 'bg-[#EBF5FF]/60 border-[#1D70B8]/40'
+                                : 'bg-[#F8FAFC] border-slate-200/80'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <p className="font-bold text-[#0F2942] truncate">
+                                {member?.name || nim} {isMe && '(Anda)'}
+                              </p>
+                              <p className="text-[11px] font-mono text-slate-500">{nim}</p>
+                            </div>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${meta.badgeClass}`}>
+                              {meta.shortLabel}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            });
+          })()}
         </div>
       ) : (
         /* TAB 1: RIWAYAT PRESENSI & DAFTAR MATA KULIAH (Gaya Tabel Riwayat Pendidikan SSCASN) */

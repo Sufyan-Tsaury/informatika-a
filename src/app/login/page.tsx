@@ -442,6 +442,38 @@ function LoginFormContent() {
                 </>
               )}
             </button>
+
+            <div className="pt-3 border-t border-slate-100 space-y-2">
+              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                Akun Demo Cepat (Penguji / Juri)
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNim('2510110001');
+                    setPin('123456');
+                    setErrorMsg(null);
+                  }}
+                  className="px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-[#EBF5FF] hover:border-[#1D70B8]/40 text-left transition-colors"
+                >
+                  <p className="text-[11px] font-extrabold text-[#0F2942]">PJ Matkul</p>
+                  <p className="text-[10px] font-mono text-slate-500">2510110001 • 123456</p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNim('2510110002');
+                    setPin('123456');
+                    setErrorMsg(null);
+                  }}
+                  className="px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-[#EBF5FF] hover:border-[#1D70B8]/40 text-left transition-colors"
+                >
+                  <p className="text-[11px] font-extrabold text-[#0F2942]">Mahasiswa</p>
+                  <p className="text-[10px] font-mono text-slate-500">2510110002 • 123456</p>
+                </button>
+              </div>
+            </div>
           </form>
         ) : (
           <form onSubmit={handleAdminLogin} className="space-y-4">

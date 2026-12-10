@@ -1,9 +1,9 @@
 -- ==========================================================
--- SKEMA BASIS DATA SUPABASE UNTUK PORTAL KELAS HK A 2025
--- Fakultas Syariah — UIN Siber Syekh Nurjati Cirebon
+-- SKEMA BASIS DATA SUPABASE UNTUK PORTAL INFORMATIKA A
+-- IT Competition 2026 — HIMATIF Politeknik Negeri Indramayu
 -- ==========================================================
 
--- 1. Tabel Mahasiswa (Whitelist & Auth PIN)
+-- 1. Tabel Mahasiswa (Whitelist, Auth PIN, & Profil Kemampuan)
 CREATE TABLE IF NOT EXISTS students (
   nim VARCHAR(20) PRIMARY KEY,
   name VARCHAR(150) NOT NULL,
@@ -12,8 +12,13 @@ CREATE TABLE IF NOT EXISTS students (
   is_pin_set BOOLEAN DEFAULT FALSE,
   phone VARCHAR(25),
   status VARCHAR(20) DEFAULT 'AKTIF',
+  primary_skill VARCHAR(30) DEFAULT 'UMUM',
+  skill_level INT DEFAULT 2,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE students ADD COLUMN IF NOT EXISTS primary_skill VARCHAR(30) DEFAULT 'UMUM';
+ALTER TABLE students ADD COLUMN IF NOT EXISTS skill_level INT DEFAULT 2;
 
 -- 2. Tabel 11 Mata Kuliah
 CREATE TABLE IF NOT EXISTS courses (
@@ -103,6 +108,19 @@ CREATE TABLE IF NOT EXISTS library_items (
   uploaded_at DATE DEFAULT CURRENT_DATE
 );
 
+-- 8. Tabel Sesi Pembagian Kelompok Belajar Otomatis
+CREATE TABLE IF NOT EXISTS group_sessions (
+  id VARCHAR(60) PRIMARY KEY,
+  course_id VARCHAR(50) REFERENCES courses(id) ON DELETE CASCADE,
+  title VARCHAR(200) NOT NULL,
+  strategy VARCHAR(20) NOT NULL DEFAULT 'BALANCED',
+  group_count INT NOT NULL DEFAULT 4,
+  groups JSONB NOT NULL DEFAULT '[]'::jsonb,
+  created_by_nim VARCHAR(20),
+  is_published BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Aktifkan Row Level Security (RLS)
 ALTER TABLE students ENABLE ROW LEVEL SECURITY;
 ALTER TABLE courses ENABLE ROW LEVEL SECURITY;
@@ -111,6 +129,7 @@ ALTER TABLE attendance_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE course_materials ENABLE ROW LEVEL SECURITY;
 ALTER TABLE announcements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE library_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE group_sessions ENABLE ROW LEVEL SECURITY;
 
 -- Izin PostgreSQL untuk role anon & authenticated (WAJIB agar REST API tidak 401 / 42501)
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
@@ -119,26 +138,35 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public
   GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO anon, authenticated;
 
--- Kebijakan Akses Publik (Read & Insert/Update untuk Client Portal HK A)
+-- Kebijakan Akses Publik (Read & Insert/Update untuk Portal Informatika A)
 DROP POLICY IF EXISTS "Public read all students" ON students;
 DROP POLICY IF EXISTS "Public update students" ON students;
+DROP POLICY IF EXISTS "Public access students" ON students;
 CREATE POLICY "Public access students" ON students FOR ALL USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public read all courses" ON courses;
 DROP POLICY IF EXISTS "Public update courses" ON courses;
+DROP POLICY IF EXISTS "Public access courses" ON courses;
 CREATE POLICY "Public access courses" ON courses FOR ALL USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public read all sessions" ON attendance_sessions;
+DROP POLICY IF EXISTS "Public access sessions" ON attendance_sessions;
 CREATE POLICY "Public access sessions" ON attendance_sessions FOR ALL USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public read all records" ON attendance_records;
+DROP POLICY IF EXISTS "Public access records" ON attendance_records;
 CREATE POLICY "Public access records" ON attendance_records FOR ALL USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public read all materials" ON course_materials;
+DROP POLICY IF EXISTS "Public access materials" ON course_materials;
 CREATE POLICY "Public access materials" ON course_materials FOR ALL USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public read all announcements" ON announcements;
+DROP POLICY IF EXISTS "Public access announcements" ON announcements;
 CREATE POLICY "Public access announcements" ON announcements FOR ALL USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public access library_items" ON library_items;
 CREATE POLICY "Public access library_items" ON library_items FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public access group_sessions" ON group_sessions;
+CREATE POLICY "Public access group_sessions" ON group_sessions FOR ALL USING (true) WITH CHECK (true);
